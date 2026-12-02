@@ -1,445 +1,220 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
     <head>
-        <meta charset="utf-8">
-        <title>EmulatorJS</title>
-        <link rel="icon" href="docs/favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/vnd.microsoft.icon">
-        <meta name="viewport" content="width = device-width, initial-scale = 1">
-        <style>
-             body, html {
-                height: 100%;
-                background-color: black;
-                color: white;
-            }
-
-            body {
-                margin: 0;
-                overflow: hidden;
-            }
-
-            body, #box, #top {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-direction: column;
-            }
-
-            #box {
-                color: #aaa;
-                height: 20em;
-                width: 30em;
-                max-width: 80%;
-                max-height: 80%;
-                background-color: #333;
-                border-radius: 0.4em;
-                border: 2px solid #555;
-                position: relative;
-                flex-direction: column;
-                transition-duration: 0.2s;
-                overflow: hidden;
-                font-family: monospace;
-                font-weight: bold;
-                font-size: 20px;
-                margin: 5px;
-                text-align: center;
-                padding: 10px;
-            }
-
-            #box:hover, #box[drag] {
-                border-color: #1AAFFF;
-                color: #ddd
-            }
-
-            #advanced {
-                color: #aaa;
-                text-align: left;
-                width: 30em;
-                max-width: 80%;
-                background-color: #333;
-                border-radius: 0.4em;
-                border: 2px solid #555;
-                position: relative;
-                flex-direction: column;
-                transition-duration: 0.2s;
-                overflow: hidden;
-                font-family: monospace;
-                font-weight: bold;
-                font-size: 20px;
-                margin: 5px;
-                padding: 10px;
-            }
-
-            #advancedOptionsBox {
-                margin-top: 10px;
-                font-size: 14px;
-                margin-left: 20px;
-            }
-
-            .advancedOptionsBoxRow {
-                margin-top: 10px;
-            }
-
-            #input {
-                cursor: pointer;
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                height: 100%;
-                opacity: 0;
-            }
-
-            #display {
-                width: 100%;
-                height: 100%
-            }
-
-            select, button {
-                padding: 0.6em 0.4em;
-                margin: 0.5em;
-                width: 15em;
-                max-width: 100%;
-                font-family: monospace;
-                font-weight: bold;
-                font-size: 16px;
-                background-color: #444;
-                color: #aaa;
-                border-radius: 0.4em;
-                border: 1px solid #555;
-                cursor: pointer;
-                transition-duration: 0.2s
-            }
-
-            select:hover, button:hover {
-                background-color: #666;
-                color: #ddd
-            }
-
-            .logo {
-                width: 130px;
-                height: 130px;
-                filter: drop-shadow(0 0 8px white);
-            }
-
-            #top {
-                margin: 5px;
-            }
-        </style>
-    </head>
-
-    <body>
-        <div id="top">
-            <h1>EmulatorJS Demo</h1>
-            <img src="docs/Logo-light.png" alt="Logo" class="logo">
-            <br>
-        </div>
-        <div id="box">
-            <input type="file" id ="input" title="Upload" />
-            Drag ROM file or click here
-        </div>
-        <div id="advanced">
-            <div id="advancedToggleBox">
-                <input type="checkbox" id="advancedToggle" />
-                <label for="advancedToggle"> Show Advanced Options</label>
-            </div>
-            <div id="advancedOptionsBox">
-                <div class="advancedOptionsBoxRow">
-                    <input type="file" id ="inputAdvanced" title="BIOS" />
-                    <label for="inputAdvanced"> Upload BIOS file (if required)</label>
-                </div>
-                <div class="advancedOptionsBoxRow">
-                    <input type="checkbox" id="debugToggle" />
-                    <label for="debugToggle"> Enable Debug Mode</label>
-                </div>
-                <div id="advancedOptionsBoxThreads" class="advancedOptionsBoxRow">
-                    <input type="checkbox" id="threadsToggle" />
-                    <label for="threadsToggle"> Enable Threads</label>
-                </div>
-                <div id="advancedOptionsCache" class="advancedOptionsBoxRow">
-                    <input type="checkbox" id="cacheToggle" checked="checked" />
-                    <label for="cacheToggle"> Enable Cache</label>
-                </div>
-                <div class="advancedOptionsBoxRow">
-                    <span>Browser mode: </span>
-                    <input type="radio" id="browserModeAuto" name="browserMode" value="auto">
-                    <label for="browserModeAuto"> Auto </label>
-                    <input type="radio" id="browserModeDesktop" name="browserMode" value="desktop">
-                    <label for="browserModeDesktop"> Desktop </label>
-                    <input type="radio" id="browserModeMobile" name="browserMode" value="mobile">
-                    <label for="browserModeMobile"> Mobile </label>
-                </div>
-            </div>
-        </div>
-
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>PHONESTICK // Retro Arcade QR</title>
+        <link rel="icon" href="assets/neon_pixel_fox_emblem.png" type="image/png">
+        <script src="https://cdn.tailwindcss.com"></script>
         <script>
-            let enableDebug = false;
-            let enableThreads = false;
-            let browserMode;
-
-            const biosFileInput = document.getElementById("inputAdvanced");
-            
-            const advancedToggle = document.getElementById("advancedToggle");
-            const advanced = document.getElementById("advanced");
-            const advancedOptionsBox = document.getElementById("advancedOptionsBox");
-            advancedOptionsBox.style.display = "none";
-            advancedToggle.addEventListener("change", (event) => {
-                if (event.target.checked) {
-                    advancedOptionsBox.style.display = "block";
-                } else {
-                    advancedOptionsBox.style.display = "none";
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            night: { 950: '#130419', 900: '#16071e', 800: '#24082e', 700: '#4d1045' },
+                            neon: { cyan: '#ff41b4', magenta: '#ff41b4', yellow: '#fde047', purple: '#c026d3' }
+                        },
+                        fontFamily: {
+                            pixel: ['"Pixelify Sans"', 'cursive', 'sans-serif'],
+                            arcade: ['"Press Start 2P"', 'monospace'],
+                            sans: ['Montserrat', 'sans-serif']
+                        }
+                    }
                 }
-            });
-
-            const queryString = window.location.search;
-            const urlParams = new URLSearchParams(queryString);
-            const debugToggle = document.getElementById("debugToggle");
-            debugToggle.addEventListener("change", (event) => {
-                enableDebug = event.target.checked;
-                console.log(`Debug is ${enableDebug ? "enabled" : "disabled"}`);
-            });
-            const cacheToggle = document.getElementById("cacheToggle");
-            window.EJS_cacheConfig = {
-                enabled: true,
-                cacheMaxSizeMB: 4096, // 4096 MB = 4 GB
-                cacheMaxAgeMins: 7200 // 7200 minutes = 5 days
             };
-            cacheToggle.addEventListener("change", (event) => {
-                const cacheEnabled = event.target.checked;
-                console.log(`Cache is ${cacheEnabled ? "enabled" : "disabled"}`);
-                window.EJS_cacheConfig.enabled = cacheEnabled;
-            });
-            const threadsToggleAvailable = document.getElementById("advancedOptionsBoxThreads");
-            const threadsToggle = document.getElementById("threadsToggle");
-            threadsToggle.addEventListener("change", (event) => {
-                enableThreads = event.target.checked;
-                console.log(`Threads are ${enableThreads ? "enabled" : "disabled"}`);
-            });
-            if (parseInt(urlParams.get("debug")) === 1 || urlParams.get("debug") === "true") {
-                enableDebug = true;
-                debugToggle.checked = true;
-                console.log("Debug is enabled");
-            } else {
-                debugToggle.checked = false;
-                console.log("Debug is disabled");
-            }
-
-            if (window.SharedArrayBuffer) {
-                threadsToggleAvailable.style.display = "block";
-                if (parseInt(urlParams.get("threads")) === 1 || urlParams.get("threads") === "true") {
-                    enableThreads = true;
-                    threadsToggle.checked = true;
-                    console.log("Threads are enabled");
-                } else {
-                    threadsToggle.checked = false;
-                    console.log("Threads are disabled");
-                }
-            } else {
-                threadsToggleAvailable.style.display = "none";
-                console.warn("Threads are disabled as SharedArrayBuffer is not available. Threads requires two headers to be set when sending you html page. See https://stackoverflow.com/a/68630724");
-            }
-
-            const browserModeAuto = document.getElementById("browserModeAuto");
-            browserModeAuto.addEventListener("change", (event) => {
-                if (event.target.checked) {
-                    browserMode = undefined;
-                    console.log("Browser mode set to auto");
-                }
-            });
-            const browserModeDesktop = document.getElementById("browserModeDesktop");
-            browserModeDesktop.addEventListener("change", (event) => {
-                if (event.target.checked) {
-                    browserMode = "desktop";
-                    console.log("Browser mode set to desktop");
-                }
-            });
-            const browserModeMobile = document.getElementById("browserModeMobile");
-            browserModeMobile.addEventListener("change", (event) => {
-                if (event.target.checked) {
-                    browserMode = "mobile";
-                    console.log("Browser mode set to mobile");
-                }
-            });
-            if (urlParams.get("browserMode")) {
-                browserMode = urlParams.get("browserMode");
-                switch (browserMode) {
-                    case 1:
-                    case "1":
-                    case "mobile":
-                        browserModeMobile.checked = true;
-                        break;
-                    case 2:
-                    case "2":
-                    case "desktop":
-                        browserModeDesktop.checked = true;
-                        break;
-                    default:
-                        browserModeAuto.checked = true;
-                        break;
-                }
-            } else {
-                browserModeAuto.checked = true;
-            }
-
-            if (urlParams.get("rom")) {
-                console.log(`Loading ROM from URL: roms/${urlParams.get("rom")}`);
-                run(false, urlParams.get("rom"));
-            }
-
-            async function run(upload, file) {
-                const url = upload ? input.files[0] : `roms/${file}`;
-                const parts = upload ? input.files[0].name.split(".") : file.split(".");
-
-                const biosUrl = biosFileInput.files.length > 0 ? biosFileInput.files[0] : "";
-
-                const core = await (async (ext) => {
-                    if (["fds", "nes", "unif", "unf"].includes(ext))
-                        return "nes"
-
-                    if (["smc", "fig", "sfc", "gd3", "gd7", "dx2", "bsx", "swc"].includes(ext))
-                        return "snes"
-
-                    if (["z64", "n64"].includes(ext))
-                        return "n64"
-
-                    if (["pce"].includes(ext))
-                        return "pce"
-
-                    if (["ngp", "ngc"].includes(ext))
-                        return "ngp"
-
-                    if (["ws", "wsc"].includes(ext))
-                        return "ws"
-
-                    if (["col", "cv"].includes(ext))
-                        return "coleco"
-
-                    if (["d64"].includes(ext))
-                        return "vice_x64sc"
-                    
-                    if (["md", "sg", "smd", "gen"].includes(ext))
-                        return "segaMD"
-
-                    if (["nds", "gba", "gb", "z64", "n64"].includes(ext))
-                        return ext
-
-                    if (["3ds", "cci", "cia", "cxi", "app"].includes(ext))
-                        return "3ds"
-
-                    return await new Promise(resolve => {
-                        var coreValues = {
-                            "Nintendo 64": "n64",
-                            "Nintendo Game Boy": "gb",
-                            "Nintendo Game Boy Advance": "gba",
-                            "Nintendo DS": "nds",
-                            "Nintendo Entertainment System": "nes",
-                            "Super Nintendo Entertainment System": "snes",
-                            "PlayStation": "psx",
-                            "Virtual Boy": "vb",
-                            "Sega Mega Drive": "segaMD",
-                            "Sega Master System": "segaMS",
-                            "Sega CD": "segaCD",
-                            "Atari Lynx": "lynx",
-                            "Sega 32X": "sega32x",
-                            "Atari Jaguar": "jaguar",
-                            "Sega Game Gear": "segaGG",
-                            "Sega Saturn": "segaSaturn",
-                            "Atari 7800": "atari7800",
-                            "Atari 2600": "atari2600",
-                            "Arcade": "arcade",
-                            "NEC TurboGrafx-16/SuperGrafx/PC Engine": "pce",
-                            "NEC PC-FX": "pcfx",
-                            "SNK NeoGeo Pocket (Color)": "ngp",
-                            "Bandai WonderSwan (Color)": "ws",
-                            "ColecoVision": "coleco",
-                            "Commodore 64": "vice_x64sc",
-                            "Commodore 128": "vice_x128",
-                            "Commodore VIC20": "vice_xvic",
-                            "Commodore Plus/4": "vice_xplus4",
-                            "Commodore PET": "vice_xpet",
-                            "Amiga": "puae"
-                        }
-                        
-                        if (enableThreads) {
-                            coreValues["DOSBOX-PURE"] = "dosbox_pure";
-                            coreValues["PlayStation Portable"] = "ppsspp";
-                            coreValues["Nintendo 3DS"] = "3ds";
-                        }
-
-                        for (let core in coreValues) {
-                            if (core.toLowerCase() === ext) {
-                                resolve(core)
-                            }
-                        }
- 
-                        const cores = Object.keys(coreValues).sort().reduce(
-                            (obj, key) => { 
-                                obj[key] = coreValues[key]; 
-                                return obj;
-                            }, 
-                            {}
-                        );
-
-                        const button = document.createElement("button")
-                        const select = document.createElement("select")
-
-                        for (const type in cores) {
-                            const option = document.createElement("option")
-
-                            option.value = cores[type]
-                            option.textContent = type
-                            select.appendChild(option)
-                        }
-
-                        button.onclick = () => resolve(select[select.selectedIndex].value)
-                        button.textContent = "Load game"
-                        box.innerHTML = ""
-
-                        box.appendChild(select)
-                        box.appendChild(button)
-                    })
-                })(parts.pop())
-
-                const div = document.createElement("div")
-                const sub = document.createElement("div")
-                const script = document.createElement("script")
-
-                sub.id = "game"
-                div.id = "display"
-
-                const top = document.getElementById("top");
-                top.remove();
-                box.remove();
-                div.appendChild(sub);
-                advanced.remove();
-                document.body.appendChild(div)
-
-                window.EJS_player = "#game";
-                window.EJS_gameName = parts.shift();
-                window.EJS_biosUrl = biosUrl;
-                window.EJS_gameUrl = url;
-                window.EJS_core = core;
-                window.EJS_pathtodata = "data/";
-                window.EJS_startOnLoaded = true;
-                window.EJS_DEBUG_XX = enableDebug;
-                window.EJS_threads = enableThreads;
-                if (browserMode) {
-                    window.EJS_browserMode = browserMode;
-                }
-                window.EJS_askBeforeExit = false;
-                window.EJS_onExit = () => {
-                        alert("The emulator has exited. This callback can be used to do any cleanup or show a message to the user.");
-                    };
-
-                script.src = "data/loader.js";
-                document.body.appendChild(script);
-            }
-            
-            input.onchange = async () => {
-                run(true);
-            }
-            
-            box.ondragover = () => box.setAttribute("drag", true);
-            box.ondragleave = () => box.removeAttribute("drag");
         </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="arcade/retro.css">
+        <link rel="stylesheet" href="arcade/phonestick.css">
+    </head>
+    <body class="font-sans">
+        <div id="game-night-bg-backdrop"></div>
+        <canvas id="retro-particles-canvas"></canvas>
+        <div id="game-night-pixel-grid"></div>
+
+        <header class="topbar topbar-sticky-desktop">
+            <div class="topbar-container">
+                <div class="header-left flex items-center gap-3">
+                    <a href="#hero-section" class="header-fox-emblem-wrap" title="PHONESTICK">
+                        <img src="assets/neon_pixel_fox_emblem.png" alt="PhoneStick Emblem" class="header-fox-emblem">
+                    </a>
+                    <a href="#hero-section" class="brand">
+                        <span class="brand-name font-pixel" data-decrypt="true" data-decrypt-speed="25">PHONESTICK</span>
+                    </a>
+                </div>
+
+                <nav class="main-nav">
+                    <a href="#hero-section" class="active">Inicio</a>
+                    <a href="#games-section">Consolas</a>
+                    <a href="#qr-section">Conectar QR</a>
+                    <a href="#dashboard-section">Emuladores</a>
+                </nav>
+
+                <div class="topbar-controls flex items-center gap-2">
+                    <span id="nav-room-pill" class="chip-btn">SALA: ----</span>
+                    <span id="nav-players-pill" class="chip-btn">JUGADORES: 0/4</span>
+                    <button id="mute-btn" type="button" class="chip-btn">SFX: ON</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="cabinet">
+            <section id="hero-section" class="hero-stage">
+                <div class="hero-template-grid">
+                    <div class="hero-side-art hero-side-art-left">
+                        <img src="assets/template/hero_rig_pixel.png" alt="Pixel PC Gamer Rig" class="hero-pixel-art-left">
+                    </div>
+
+                    <div class="hero-center-content">
+                        <div class="hero-retro-badge">
+                            <span class="hero-badge-icon">
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                                    <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                                </svg>
+                            </span>
+                            <span data-decrypt="true" data-decrypt-speed="35">RETRO GAME NIGHT // JOYSTICK QR P2P</span>
+                            <img src="assets/template/gem_star.png" alt="" class="badge-gem">
+                        </div>
+
+                        <h1 id="hero-headline" class="hero-main-title font-pixel" data-decrypt="true" data-decrypt-speed="25">
+                            PHONESTICK
+                        </h1>
+
+                        <div class="hero-subtitle font-pixel tracking-wider" data-decrypt="true" data-decrypt-speed="30">
+                            PLAY ANYWHERE // TU CELULAR COMO JOYSTICK SIN LATENCIA
+                        </div>
+
+                        <p class="hero-desc">
+                            Elige cualquiera de los 39 emuladores retro, escanea el código QR con hasta 4 celulares,
+                            pon tu nickname y pulsa <strong>PLAY</strong>. Controles adaptativos por consola sobre WebRTC P2P.
+                        </p>
+
+                        <button class="btn-rsvp-action" type="button" onclick="document.getElementById('qr-section').scrollIntoView({behavior:'smooth'})">
+                            <span data-decrypt="true" data-decrypt-on="hover">CONECTAR CELULAR QR</span>
+                            <span class="btn-rsvp-arrow">›</span>
+                        </button>
+                    </div>
+
+                    <div class="hero-side-art hero-side-art-right">
+                        <img src="assets/template/hero_gamepad_pixel.png" alt="Pixel Gamepad Controller" class="hero-pixel-art-right">
+                    </div>
+                </div>
+
+                <div class="ticker">
+                    <span class="ticker-left" data-decrypt="true" data-decrypt-speed="40">›› ESCANEA EL QR, ESTABLECE TU NICKNAME Y CONVIERTE TU CELULAR EN UN MANDO DE BAJA LATENCIA.</span>
+                    <button class="ticker-right" type="button" onclick="document.getElementById('games-section').scrollIntoView({behavior:'smooth'})">
+                        Ver consolas destacadas <span>›</span>
+                    </button>
+                </div>
+            </section>
+
+            <section id="games-section" class="section-wrap">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3 data-decrypt="true">CONSOLAS DESTACADAS</h3>
+                        <span class="hint">Haz clic en una consola para adaptar el control táctil de los celulares</span>
+                    </div>
+                    <div id="featured-grid" class="cartridge-rack-container"></div>
+                </div>
+            </section>
+
+            <section id="qr-section" class="section-wrap qr-grid-wrap">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3>EMPAREJAMIENTO QR</h3>
+                        <span id="active-system-pill" class="console-era-pill">NES</span>
+                    </div>
+
+                    <div class="qr-body">
+                        <div id="qr-frame" class="qr-frame" aria-label="Código QR para conectar celular"></div>
+                        <div class="qr-meta">
+                            <label for="lan-select" class="hint">Interfaz / Red</label>
+                            <select id="lan-select" class="lan-select"></select>
+                            <div id="qr-url-box" class="url-box">Conectando...</div>
+                            <button id="copy-url-btn" class="chip-btn" type="button">Copiar enlace</button>
+                        </div>
+                    </div>
+
+                    <div id="players-grid" class="players-grid" aria-live="polite"></div>
+                </div>
+
+                <div id="dashboard-section" class="panel">
+                    <div class="panel-head">
+                        <h3>EMULADORES &amp; CARGA DE ROM</h3>
+                    </div>
+
+                    <div class="search-row" style="margin-bottom:10px;">
+                        <div class="search-box">
+                            <span class="prompt">›_</span>
+                            <input id="system-search" type="search" placeholder="Buscar emulador (n64, psx, gba, mame, dos...)">
+                        </div>
+                    </div>
+
+                    <div id="systems-list" class="systems-list"></div>
+
+                    <div id="rom-dropzone" class="dropzone">
+                        <input type="file" id="rom-input" title="Subir archivo ROM">
+                        <div class="font-pixel text-base text-white mb-1">Arrastra tu ROM aquí o haz clic</div>
+                        <div class="hint">Autodetecta .nes, .sfc, .z64, .gba, .gb, .nds, .md, .zip, .iso, .chd</div>
+                    </div>
+
+                    <div id="local-roms-box" style="display:none; margin-bottom:10px;">
+                        <select id="local-roms-select" class="lan-select"></select>
+                    </div>
+
+                    <div id="rom-selected-info" class="rom-selected-info"></div>
+
+                    <div style="margin-bottom:10px;">
+                        <label for="bios-input" class="hint" style="display:block; margin-bottom:4px;">
+                            BIOS opcional (PSX, Sega CD, Saturn...)
+                        </label>
+                        <input id="bios-input" type="file" class="lan-select">
+                    </div>
+
+                    <div class="options-row">
+                        <label id="threads-label" class="check-label">
+                            <input type="checkbox" id="threads-toggle">
+                            <span>Threads (PSP/3DS/DOS)</span>
+                        </label>
+                        <label class="check-label">
+                            <input type="checkbox" id="debug-toggle" checked>
+                            <span>Modo Debug (src/)</span>
+                        </label>
+                    </div>
+
+                    <button id="launch-btn" class="btn-rsvp-action" style="width:100%; justify-content:center; margin-bottom:0;" type="button">
+                        <span>▶ INICIAR JUEGO</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div id="emulator-stage">
+            <div class="hud-bar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span id="hud-system" class="chip-btn">CORE: NES</span>
+                    <div id="hud-players" class="hud-players"></div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <button id="hud-qr-btn" class="chip-btn" type="button">QR P1-P4</button>
+                    <button id="hud-exit-btn" class="chip-btn" type="button">Salir al Dashboard</button>
+                </div>
+            </div>
+            <div id="display"></div>
+        </div>
+
+        <div id="qr-modal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-label="QR para unir jugadores">
+            <div class="qr-modal-card">
+                <div class="panel-head" style="width:100%; justify-content:center;"><h3>ESCANEA PARA UNIRTE</h3></div>
+                <div id="qr-modal-frame" class="qr-frame"></div>
+                <div id="qr-modal-url" class="url-box" style="width:100%;"></div>
+                <button id="qr-modal-close" class="chip-btn" type="button">Cerrar</button>
+            </div>
+        </div>
+
+        <script src="arcade/visual-fx.js"></script>
+        <script type="module" src="arcade/dashboard.js"></script>
     </body>
 </html>

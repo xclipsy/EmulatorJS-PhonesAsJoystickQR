@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+        <meta name="theme-color" content="#0c0416">
+        <title>PhoneStick Joystick</title>
+        <link rel="stylesheet" href="arcade/controller.css">
+    </head>
+    <body>
+        <div id="game-night-bg-backdrop"></div>
+        <div id="game-night-pixel-grid"></div>
+        <main id="join-screen" class="join-screen">
+            <section class="join-card">
+                <h1 class="join-title">CONECTAR CELULAR</h1>
+
+                <div class="field-group">
+                    <label for="nickname-input">Tu Nickname</label>
+                    <input id="nickname-input" class="retro-field" type="text" maxlength="16" placeholder="Ej: MARIO_PRO" autocomplete="nickname">
+                </div>
+
+                <div class="field-group">
+                    <label for="room-input">Código de Sala</label>
+                    <input id="room-input" class="retro-field" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase;">
+                </div>
+
+                <div class="field-group">
+                    <label>Jugador (Slot)</label>
+                    <div id="slot-picker" class="slot-picker">
+                        <button type="button" class="slot-opt active" data-slot="auto">AUTO</button>
+                        <button type="button" class="slot-opt" data-slot="0">P1</button>
+                        <button type="button" class="slot-opt" data-slot="1">P2</button>
+                        <button type="button" class="slot-opt" data-slot="2">P3</button>
+                        <button type="button" class="slot-opt" data-slot="3">P4</button>
+                    </div>
+                </div>
+
+                <button id="play-btn" class="btn-play" type="button">▶ PLAY</button>
+                <div id="join-error" class="join-error" role="status"></div>
+            </section>
+        </main>
+
+        <section id="pad-screen" class="pad-screen" aria-label="Control táctil">
+            <header class="pad-topbar">
+                <div class="pad-identity">
+                    <span id="badge-slot" class="badge-slot">P1</span>
+                    <span id="badge-nick">PLAYER</span>
+                    <span id="badge-ping" class="badge-ping">⚡ WS-BIN</span>
+                </div>
+                <div class="pad-tools">
+                    <button id="vibrate-btn" class="mini-btn" type="button">VIB: ON</button>
+                    <button id="fullscreen-btn" class="mini-btn" type="button">FULL</button>
+                    <button id="leave-btn" class="mini-btn" type="button">SALIR</button>
+                </div>
+            </header>
+
+            <div id="shoulders-row" class="shoulders-row"></div>
+
+            <div class="pad-main">
+                <div id="left-zone" class="left-zone"></div>
+                <div class="center-zone">
+                    <div id="system-pill" class="system-pill">NES</div>
+                    <div id="center-buttons" class="center-buttons"></div>
+                </div>
+                <div id="right-zone" class="right-zone"></div>
+            </div>
+        </section>
+
+        <script type="module" src="arcade/controller.js"></script>
+    </body>
+</html>

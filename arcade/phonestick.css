@@ -1,0 +1,318 @@
+/* Extensiones específicas de PhoneStick sobre CLOUNET retro.css */
+.qr-grid-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.qr-body {
+    display: grid;
+    grid-template-columns: 156px 1fr;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.qr-frame {
+    width: 156px;
+    height: 156px;
+    background: #ffffff;
+    padding: 8px;
+    border: 2px solid #ff41b4;
+    box-shadow: 4px 4px 0px #53004d;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.qr-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.url-box {
+    font-family: monospace;
+    font-size: 11px;
+    padding: 7px 10px;
+    background: var(--bg-card-inner);
+    border: 1px solid var(--border-card);
+    color: #fca5e8;
+    word-break: break-all;
+}
+
+.lan-select {
+    width: 100%;
+    padding: 8px 10px;
+    background: var(--bg-card-inner);
+    color: #f8fafc;
+    border: 1px solid var(--border-card);
+    font-family: var(--font-sans);
+    font-size: 12px;
+}
+
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.player-slot {
+    padding: 9px 10px;
+    background: var(--bg-card-inner);
+    border: 1px solid var(--border-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+}
+
+.player-slot.connected {
+    border-color: #4ade80;
+}
+
+.player-slot.pulse {
+    border-color: #ff41b4;
+    box-shadow: 0 0 14px rgba(255, 65, 180, 0.5);
+}
+
+.slot-badge {
+    font-family: var(--font-pixel);
+    font-weight: 700;
+    color: #ff41b4;
+}
+
+.slot-nick {
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.slot-transport {
+    font-size: 10px;
+    color: #f1b3dc;
+}
+
+.systems-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 14px;
+}
+
+.sys-btn {
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--bg-card-inner);
+    border: 1px solid var(--border-card);
+    color: #f8fafc;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sys-btn:hover {
+    border-color: #ff41b4;
+}
+
+.sys-btn.active {
+    border-color: #ff41b4;
+    background: rgba(172, 0, 130, 0.35);
+    box-shadow: 3px 3px 0px #53004d;
+}
+
+.sys-btn small {
+    font-size: 10px;
+    color: #f1b3dc;
+}
+
+.dropzone {
+    position: relative;
+    border: 2px dashed #ff41b4;
+    background: var(--bg-card-inner);
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.dropzone.dragover {
+    background: rgba(255, 65, 180, 0.14);
+}
+
+.dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.rom-selected-info {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4ade80;
+    margin-bottom: 10px;
+    min-height: 18px;
+}
+
+.options-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 12px;
+}
+
+.check-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #e9d5ff;
+}
+
+/* Console cartridge card tweaks */
+.cartridge-cover-card.active {
+    border-color: #ff41b4;
+    box-shadow: 0 0 0 2px #ff41b4, 5px 5px 0px #53004d;
+}
+
+.console-card-pad {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.console-era-pill {
+    font-family: var(--font-pixel);
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid #ff41b4;
+    color: #fca5e8;
+    background: rgba(22, 7, 30, 0.9);
+}
+
+.map-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.map-chip {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    background: rgba(18, 6, 26, 0.96);
+    border: 1px solid #4d1045;
+    color: #f8fafc;
+}
+
+/* Emulator Stage & HUD */
+#emulator-stage {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    z-index: 9000;
+    display: none;
+    flex-direction: column;
+}
+
+#emulator-stage.active {
+    display: flex;
+}
+
+.hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    background: #16071e;
+    border-bottom: 2px solid #ff41b4;
+    font-size: 12px;
+    flex-wrap: wrap;
+}
+
+.hud-players {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hud-chip {
+    padding: 4px 10px;
+    border: 1px solid #4d1045;
+    background: rgba(28, 11, 38, 0.9);
+    color: #f1b3dc;
+}
+
+.hud-chip.on {
+    border-color: #4ade80;
+    color: #4ade80;
+}
+
+.hud-chip.flash {
+    border-color: #ff41b4;
+    color: #ff41b4;
+}
+
+#display {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.qr-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    background: rgba(10, 2, 16, 0.88);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.qr-modal-backdrop.open {
+    display: flex;
+}
+
+.qr-modal-card {
+    max-width: 390px;
+    width: 100%;
+    background: rgba(22, 7, 30, 0.98);
+    border: 2px solid #ff41b4;
+    box-shadow: 6px 6px 0px #53004d;
+    padding: 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+@media (max-width: 960px) {
+    .qr-grid-wrap {
+        grid-template-columns: 1fr;
+    }
+    .qr-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+}

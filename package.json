@@ -14,7 +14,8 @@
         "url": "https://github.com/EmulatorJS/EmulatorJS/issues"
     },
     "scripts": {
-        "start": "http-server",
+        "start": "node server.js",
+        "http": "http-server",
         "minify": "node minify/minify.js",
         "build": "node build.js",
         "update": "node update.js",
@@ -24,7 +25,9 @@
         "@node-minify/clean-css": "^10.4.0",
         "@node-minify/core": "^10.4.0",
         "http-server": "^14.1.1",
-        "node-7z": "^3.0.0"
+        "node-7z": "^3.0.0",
+        "qrcode": "^1.5.4",
+        "ws": "^8.23.1"
     },
     "optionalDependencies": {
         "@emulatorjs/cores": "latest"
