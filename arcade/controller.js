@@ -580,6 +580,7 @@ function init() {
     });
 
     els.leaveBtn.addEventListener("click", disconnect);
+    els.padScreen.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
 init();
