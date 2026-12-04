@@ -2,6 +2,7 @@ import http from "http";
 import fs from "fs";
 import path from "path";
 import os from "os";
+import crypto from "crypto";
 import { fileURLToPath } from "url";
 import { WebSocketServer, WebSocket } from "ws";
 import QRCode from "qrcode";
@@ -10,6 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = __dirname;
 const PORT = Number(process.env.PORT || 8000);
+const GRACE_PERIOD_MS = 30000;
+const WS_HEARTBEAT_MS = 25000;
 
 const MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -17,6 +20,7 @@ const MIME_TYPES = {
     ".mjs": "application/javascript; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -83,6 +87,8 @@ function sendJson(res, status, payload) {
     });
     res.end(JSON.stringify(payload));
 }
+
+const rooms = new Map();
 
 const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
@@ -165,7 +171,7 @@ const server = http.createServer(async (req, res) => {
         const contentType = MIME_TYPES[ext] || "application/octet-stream";
         res.writeHead(200, {
             "Content-Type": contentType,
-            "Cache-Control": [".html", ".js", ".css"].includes(ext) ? "no-cache" : "max-age=3600"
+            "Cache-Control": [".html", ".js", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "max-age=3600"
         });
         fs.createReadStream(resolvedPath).pipe(res);
     });
@@ -181,8 +187,6 @@ const wss = new WebSocketServer({
     perMessageDeflate: false
 });
 
-const rooms = new Map();
-
 function getRoomSnapshot(room) {
     const players = [];
     for (const [slot, player] of room.players.entries()) {
@@ -190,6 +194,7 @@ function getRoomSnapshot(room) {
             slot,
             peerId: player.peerId,
             nickname: player.nickname,
+            reconnecting: Boolean(player.reconnecting),
             connectedAt: player.connectedAt
         });
     }
@@ -217,25 +222,40 @@ function broadcastToRoomPhones(room, payload) {
     }
 }
 
-function findNextFreeSlot(room, preferredSlot) {
+function findSlotForJoin(room, preferredSlot, token) {
+    if (token) {
+        for (const [slot, player] of room.players.entries()) {
+            if (player.token === token) {
+                return { slot, existing: player };
+            }
+        }
+    }
     if (Number.isInteger(preferredSlot) && preferredSlot >= 0 && preferredSlot <= 3 && !room.players.has(preferredSlot)) {
-        return preferredSlot;
+        return { slot: preferredSlot, existing: null };
     }
     for (let i = 0; i < 4; i++) {
-        if (!room.players.has(i)) return i;
+        if (!room.players.has(i)) return { slot: i, existing: null };
     }
-    return -1;
+    // Reclaim a disconnected slot if all 4 are occupied
+    for (const [slot, player] of room.players.entries()) {
+        if (player.reconnecting) return { slot, existing: player };
+    }
+    return { slot: -1, existing: null };
 }
 
 wss.on("connection", (ws, req) => {
     if (req.socket) {
         req.socket.setNoDelay(true);
     }
+    ws.isAlive = true;
+    ws.on("pong", () => {
+        ws.isAlive = true;
+    });
 
     const session = {
         role: null,
         roomId: null,
-        peerId: `p_${Math.random().toString(36).slice(2, 10)}`,
+        peerId: `p_${crypto.randomBytes(4).toString("hex")}`,
         slot: -1
     };
 
@@ -250,10 +270,26 @@ wss.on("connection", (ws, req) => {
                 }
                 return;
             }
+
+            if (session.role === "host" && session.roomId && buf[0] === 0x03 && buf.length >= 4) {
+                const room = rooms.get(session.roomId);
+                const targetSlot = buf[1];
+                const player = room?.players.get(targetSlot);
+                if (player?.ws && player.ws.readyState === WebSocket.OPEN) {
+                    const hapticPkt = Buffer.from([0x03, buf[2], buf[3]]);
+                    player.ws.send(hapticPkt, { binary: true });
+                }
+                return;
+            }
+
             if (session.role !== "phone" || !session.roomId || session.slot < 0) return;
             const room = rooms.get(session.roomId);
             if (!room || !room.hostWs || room.hostWs.readyState !== WebSocket.OPEN) return;
-            if ((buf[0] === 0x01 && buf.length >= 5) || (buf[0] === 0x02 && buf.length >= 6)) {
+
+            const isSnapshot = buf[0] === 0x04 && buf.length >= 12;
+            const isLegacyBtn = buf[0] === 0x01 && buf.length >= 5;
+            const isLegacyAxes = buf[0] === 0x02 && buf.length >= 6;
+            if (isSnapshot || isLegacyBtn || isLegacyAxes) {
                 buf[1] = session.slot;
                 room.hostWs.send(buf, { binary: true });
             }
@@ -281,12 +317,15 @@ wss.on("connection", (ws, req) => {
                     room = {
                         id: roomId,
                         hostWs: ws,
+                        hostCleanupTimer: null,
                         system: msg.system || "nes",
                         gameName: msg.gameName || "",
                         players: new Map()
                     };
                     rooms.set(roomId, room);
                 } else {
+                    clearTimeout(room.hostCleanupTimer);
+                    room.hostCleanupTimer = null;
                     room.hostWs = ws;
                     if (msg.system) room.system = msg.system;
                     if (msg.gameName !== undefined) room.gameName = msg.gameName;
@@ -322,8 +361,9 @@ wss.on("connection", (ws, req) => {
                 if (!room) return;
                 const target = room.players.get(msg.slot);
                 if (target) {
+                    clearTimeout(target.graceTimer);
                     sendSafe(target.ws, { type: "KICKED", reason: "Removed by host" });
-                    target.ws.close();
+                    try { target.ws?.close(); } catch {}
                     room.players.delete(msg.slot);
                     sendSafe(room.hostWs, { type: "ROOM_UPDATE", ...getRoomSnapshot(room) });
                 }
@@ -334,34 +374,50 @@ wss.on("connection", (ws, req) => {
                 const roomId = typeof msg.roomId === "string" ? msg.roomId.trim().toUpperCase() : "";
                 const room = rooms.get(roomId);
                 if (!room) {
-                    sendSafe(ws, { type: "JOIN_ERROR", error: "Room not found. Check the QR or code." });
+                    sendSafe(ws, { type: "JOIN_ERROR", error: "Sala no encontrada. Verifica el código o QR." });
                     return;
                 }
 
                 const preferred = Number.isInteger(msg.preferredSlot) ? msg.preferredSlot : null;
-                const slot = findNextFreeSlot(room, preferred);
+                const reqToken = typeof msg.token === "string" ? msg.token : "";
+                const { slot, existing } = findSlotForJoin(room, preferred, reqToken);
                 if (slot < 0) {
-                    sendSafe(ws, { type: "JOIN_ERROR", error: "Room is full (4/4 players connected)." });
+                    sendSafe(ws, { type: "JOIN_ERROR", error: "La sala está llena (4/4 jugadores)." });
                     return;
                 }
 
-                const nickname = (typeof msg.nickname === "string" ? msg.nickname.trim() : "").slice(0, 16) || `PLAYER ${slot + 1}`;
+                if (existing) {
+                    clearTimeout(existing.graceTimer);
+                    if (existing.ws && existing.ws !== ws) {
+                        try { existing.ws.close(); } catch {}
+                    }
+                }
+
+                const token = existing?.token || `tok_${crypto.randomBytes(8).toString("hex")}`;
+                const nickname = (typeof msg.nickname === "string" ? msg.nickname.trim() : "").slice(0, 16)
+                    || existing?.nickname
+                    || `PLAYER ${slot + 1}`;
+
                 session.role = "phone";
                 session.roomId = roomId;
                 session.slot = slot;
 
                 room.players.set(slot, {
                     peerId: session.peerId,
+                    token,
                     ws,
                     nickname,
                     slot,
-                    connectedAt: Date.now()
+                    reconnecting: false,
+                    graceTimer: null,
+                    connectedAt: existing?.connectedAt || Date.now()
                 });
 
                 sendSafe(ws, {
                     type: "JOINED",
                     roomId,
                     peerId: session.peerId,
+                    token,
                     slot,
                     nickname,
                     system: room.system,
@@ -373,6 +429,24 @@ wss.on("connection", (ws, req) => {
                     player: { slot, peerId: session.peerId, nickname },
                     ...getRoomSnapshot(room)
                 });
+                break;
+            }
+
+            case "LEAVE": {
+                if (session.role === "phone" && session.roomId && session.slot >= 0) {
+                    const room = rooms.get(session.roomId);
+                    const current = room?.players.get(session.slot);
+                    if (current && current.peerId === session.peerId) {
+                        clearTimeout(current.graceTimer);
+                        room.players.delete(session.slot);
+                        sendSafe(room.hostWs, {
+                            type: "PLAYER_LEFT",
+                            slot: session.slot,
+                            peerId: session.peerId,
+                            ...getRoomSnapshot(room)
+                        });
+                    }
+                }
                 break;
             }
 
@@ -415,26 +489,61 @@ wss.on("connection", (ws, req) => {
         if (session.role === "phone" && session.slot >= 0) {
             const current = room.players.get(session.slot);
             if (current && current.peerId === session.peerId) {
-                room.players.delete(session.slot);
+                current.reconnecting = true;
+                current.ws = null;
                 sendSafe(room.hostWs, {
-                    type: "PLAYER_LEFT",
-                    slot: session.slot,
-                    peerId: session.peerId,
+                    type: "ROOM_UPDATE",
                     ...getRoomSnapshot(room)
                 });
+                current.graceTimer = setTimeout(() => {
+                    const latest = room.players.get(session.slot);
+                    if (latest && latest.peerId === session.peerId && latest.reconnecting) {
+                        room.players.delete(session.slot);
+                        sendSafe(room.hostWs, {
+                            type: "PLAYER_LEFT",
+                            slot: session.slot,
+                            peerId: session.peerId,
+                            ...getRoomSnapshot(room)
+                        });
+                    }
+                }, GRACE_PERIOD_MS);
             }
         } else if (session.role === "host" && room.hostWs === ws) {
-            broadcastToRoomPhones(room, { type: "HOST_OFFLINE" });
-            rooms.delete(session.roomId);
+            room.hostWs = null;
+            room.hostCleanupTimer = setTimeout(() => {
+                if (!room.hostWs) {
+                    broadcastToRoomPhones(room, { type: "HOST_OFFLINE" });
+                    for (const p of room.players.values()) {
+                        clearTimeout(p.graceTimer);
+                    }
+                    rooms.delete(session.roomId);
+                }
+            }, GRACE_PERIOD_MS);
         }
     });
+});
+
+// Keep WebSockets alive through Render/reverse-proxy idle timeouts
+const heartbeatInterval = setInterval(() => {
+    for (const ws of wss.clients) {
+        if (ws.isAlive === false) {
+            ws.terminate();
+            continue;
+        }
+        ws.isAlive = false;
+        ws.ping();
+    }
+}, WS_HEARTBEAT_MS);
+
+wss.on("close", () => {
+    clearInterval(heartbeatInterval);
 });
 
 server.listen(PORT, "0.0.0.0", () => {
     const interfaces = getLanInterfaces();
     const lanIp = interfaces[0]?.address || "127.0.0.1";
-    console.log(`\n  [EJS // PHONE-STICK ARCADE SERVER]`);
+    console.log(`\n  [PHONESTICK // NEO-ARCADE SERVER]`);
     console.log(`  Local:   http://localhost:${PORT}`);
     console.log(`  LAN QR:  http://${lanIp}:${PORT}`);
-    console.log(`  Ready for zero-latency Phone-as-Joystick pairing!\n`);
+    console.log(`  Ready for low-latency Phone-as-Joystick pairing!\n`);
 });

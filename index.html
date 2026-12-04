@@ -1,220 +1,256 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="neostation">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>PHONESTICK // Retro Arcade QR</title>
+        <title>PhoneStick // NeoStation Frontend</title>
         <link rel="icon" href="assets/neon_pixel_fox_emblem.png" type="image/png">
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        colors: {
-                            night: { 950: '#130419', 900: '#16071e', 800: '#24082e', 700: '#4d1045' },
-                            neon: { cyan: '#ff41b4', magenta: '#ff41b4', yellow: '#fde047', purple: '#c026d3' }
-                        },
-                        fontFamily: {
-                            pixel: ['"Pixelify Sans"', 'cursive', 'sans-serif'],
-                            arcade: ['"Press Start 2P"', 'monospace'],
-                            sans: ['Montserrat', 'sans-serif']
-                        }
-                    }
-                }
-            };
-        </script>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="arcade/retro.css">
-        <link rel="stylesheet" href="arcade/phonestick.css">
+        <link rel="stylesheet" href="arcade/neostation.css">
     </head>
-    <body class="font-sans">
-        <div id="game-night-bg-backdrop"></div>
-        <canvas id="retro-particles-canvas"></canvas>
-        <div id="game-night-pixel-grid"></div>
-
-        <header class="topbar topbar-sticky-desktop">
-            <div class="topbar-container">
-                <div class="header-left flex items-center gap-3">
-                    <a href="#hero-section" class="header-fox-emblem-wrap" title="PHONESTICK">
-                        <img src="assets/neon_pixel_fox_emblem.png" alt="PhoneStick Emblem" class="header-fox-emblem">
-                    </a>
-                    <a href="#hero-section" class="brand">
-                        <span class="brand-name font-pixel" data-decrypt="true" data-decrypt-speed="25">PHONESTICK</span>
-                    </a>
+    <body>
+        <div class="ns-app" id="ns-app">
+            <header class="ns-topbar">
+                <div class="ns-brand">
+                    <div class="ns-logo-mark" aria-hidden="true">
+                        <div class="ns-logo-dots">
+                            <span style="background:#ef4444;"></span>
+                            <span style="background:#facc15;"></span>
+                            <span style="background:#22c55e;"></span>
+                            <span style="background:#38bdf8;"></span>
+                        </div>
+                        <span class="ns-logo-text">PS</span>
+                    </div>
+                    <span class="ns-brand-label">PhoneStick</span>
                 </div>
 
-                <nav class="main-nav">
-                    <a href="#hero-section" class="active">Inicio</a>
-                    <a href="#games-section">Consolas</a>
-                    <a href="#qr-section">Conectar QR</a>
-                    <a href="#dashboard-section">Emuladores</a>
+                <nav class="ns-nav-center" aria-label="Secciones principales">
+                    <button id="btn-lb" class="ns-bumper" type="button" title="Pestaña anterior (Q)">LB</button>
+                    <div class="ns-tabs" role="tablist">
+                        <button class="ns-tab active" role="tab" data-tab="consoles" type="button">⊞ Consolas</button>
+                        <button class="ns-tab" role="tab" data-tab="qr" type="button">📱 QR &amp; Mandos</button>
+                        <button class="ns-tab" role="tab" data-tab="roms" type="button">💾 ROMs</button>
+                        <button class="ns-tab" role="tab" data-tab="settings" type="button">⚙ Ajustes</button>
+                    </div>
+                    <button id="btn-rb" class="ns-bumper" type="button" title="Siguiente pestaña (E)">RB</button>
                 </nav>
 
-                <div class="topbar-controls flex items-center gap-2">
-                    <span id="nav-room-pill" class="chip-btn">SALA: ----</span>
-                    <span id="nav-players-pill" class="chip-btn">JUGADORES: 0/4</span>
-                    <button id="mute-btn" type="button" class="chip-btn">SFX: ON</button>
+                <div class="ns-status-right">
+                    <span id="server-pill" class="ns-pill warming">Conectando...</span>
+                    <span id="players-pill" class="ns-pill">🎮 0/4</span>
+                    <span id="clock-readout" style="font-variant-numeric:tabular-nums;">--:--</span>
+                    <button id="mute-btn" class="ns-icon-btn" type="button">SFX: ON</button>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <div class="cabinet">
-            <section id="hero-section" class="hero-stage">
-                <div class="hero-template-grid">
-                    <div class="hero-side-art hero-side-art-left">
-                        <img src="assets/template/hero_rig_pixel.png" alt="Pixel PC Gamer Rig" class="hero-pixel-art-left">
-                    </div>
+            <main class="ns-main">
+                <!-- TAB 1: NeoStation Console Grid -->
+                <section id="panel-consoles" class="ns-tab-panel active" role="tabpanel">
+                    <div id="console-grid" class="ns-console-grid"></div>
+                </section>
 
-                    <div class="hero-center-content">
-                        <div class="hero-retro-badge">
-                            <span class="hero-badge-icon">
-                                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                                    <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-                                </svg>
-                            </span>
-                            <span data-decrypt="true" data-decrypt-speed="35">RETRO GAME NIGHT // JOYSTICK QR P2P</span>
-                            <img src="assets/template/gem_star.png" alt="" class="badge-gem">
+                <!-- TAB 2: QR Pairing & Connected Phones -->
+                <section id="panel-qr" class="ns-tab-panel" role="tabpanel">
+                    <div class="ns-two-col">
+                        <div class="ns-card">
+                            <div class="ns-card-head">
+                                <h2>Emparejar Celular por QR</h2>
+                                <span id="qr-system-badge" class="ns-pill">NES · 4:3</span>
+                            </div>
+                            <div class="ns-qr-layout">
+                                <div id="qr-frame" class="ns-qr-box" aria-label="Código QR">Despertando servidor...</div>
+                                <div style="display:flex; flex-direction:column; gap:10px; min-width:0;">
+                                    <label for="lan-select" style="font-size:11.5px; color:var(--ns-muted);">Red / Dirección de conexión</label>
+                                    <select id="lan-select" class="ns-field" data-nav-item></select>
+                                    <div id="qr-url-box" class="ns-url-readout">Verificando /api/health...</div>
+                                    <button id="copy-url-btn" class="ns-icon-btn" type="button" data-nav-item>Copiar enlace del mando</button>
+                                </div>
+                            </div>
                         </div>
 
-                        <h1 id="hero-headline" class="hero-main-title font-pixel" data-decrypt="true" data-decrypt-speed="25">
-                            PHONESTICK
-                        </h1>
-
-                        <div class="hero-subtitle font-pixel tracking-wider" data-decrypt="true" data-decrypt-speed="30">
-                            PLAY ANYWHERE // TU CELULAR COMO JOYSTICK SIN LATENCIA
-                        </div>
-
-                        <p class="hero-desc">
-                            Elige cualquiera de los 39 emuladores retro, escanea el código QR con hasta 4 celulares,
-                            pon tu nickname y pulsa <strong>PLAY</strong>. Controles adaptativos por consola sobre WebRTC P2P.
-                        </p>
-
-                        <button class="btn-rsvp-action" type="button" onclick="document.getElementById('qr-section').scrollIntoView({behavior:'smooth'})">
-                            <span data-decrypt="true" data-decrypt-on="hover">CONECTAR CELULAR QR</span>
-                            <span class="btn-rsvp-arrow">›</span>
-                        </button>
-                    </div>
-
-                    <div class="hero-side-art hero-side-art-right">
-                        <img src="assets/template/hero_gamepad_pixel.png" alt="Pixel Gamepad Controller" class="hero-pixel-art-right">
-                    </div>
-                </div>
-
-                <div class="ticker">
-                    <span class="ticker-left" data-decrypt="true" data-decrypt-speed="40">›› ESCANEA EL QR, ESTABLECE TU NICKNAME Y CONVIERTE TU CELULAR EN UN MANDO DE BAJA LATENCIA.</span>
-                    <button class="ticker-right" type="button" onclick="document.getElementById('games-section').scrollIntoView({behavior:'smooth'})">
-                        Ver consolas destacadas <span>›</span>
-                    </button>
-                </div>
-            </section>
-
-            <section id="games-section" class="section-wrap">
-                <div class="panel">
-                    <div class="panel-head">
-                        <h3 data-decrypt="true">CONSOLAS DESTACADAS</h3>
-                        <span class="hint">Haz clic en una consola para adaptar el control táctil de los celulares</span>
-                    </div>
-                    <div id="featured-grid" class="cartridge-rack-container"></div>
-                </div>
-            </section>
-
-            <section id="qr-section" class="section-wrap qr-grid-wrap">
-                <div class="panel">
-                    <div class="panel-head">
-                        <h3>EMPAREJAMIENTO QR</h3>
-                        <span id="active-system-pill" class="console-era-pill">NES</span>
-                    </div>
-
-                    <div class="qr-body">
-                        <div id="qr-frame" class="qr-frame" aria-label="Código QR para conectar celular"></div>
-                        <div class="qr-meta">
-                            <label for="lan-select" class="hint">Interfaz / Red</label>
-                            <select id="lan-select" class="lan-select"></select>
-                            <div id="qr-url-box" class="url-box">Conectando...</div>
-                            <button id="copy-url-btn" class="chip-btn" type="button">Copiar enlace</button>
+                        <div class="ns-card">
+                            <div class="ns-card-head">
+                                <h2>Mandos Conectados (P1–P4)</h2>
+                                <span style="font-size:12px; color:var(--ns-muted);">P1 puede navegar este menú</span>
+                            </div>
+                            <div id="players-grid" class="ns-players-list" aria-live="polite"></div>
                         </div>
                     </div>
+                </section>
 
-                    <div id="players-grid" class="players-grid" aria-live="polite"></div>
-                </div>
+                <!-- TAB 3: ROM Loader & Library -->
+                <section id="panel-roms" class="ns-tab-panel" role="tabpanel">
+                    <div class="ns-two-col">
+                        <div class="ns-card">
+                            <div class="ns-card-head">
+                                <h2 id="rom-panel-title">Cargar Juego — NES</h2>
+                                <span id="rom-aspect-badge" class="ns-pill">4:3</span>
+                            </div>
 
-                <div id="dashboard-section" class="panel">
-                    <div class="panel-head">
-                        <h3>EMULADORES &amp; CARGA DE ROM</h3>
-                    </div>
+                            <div id="preflight-alert" class="ns-alert" role="alert"></div>
 
-                    <div class="search-row" style="margin-bottom:10px;">
-                        <div class="search-box">
-                            <span class="prompt">›_</span>
-                            <input id="system-search" type="search" placeholder="Buscar emulador (n64, psx, gba, mame, dos...)">
+                            <div id="rom-dropzone" class="ns-dropzone" data-nav-item>
+                                <input type="file" id="rom-input" title="Seleccionar archivo ROM">
+                                <div style="font-size:16px; font-weight:800; margin-bottom:6px;">Arrastra tu ROM aquí o haz clic</div>
+                                <div style="font-size:12px; color:var(--ns-muted);">Soporta .nes, .sfc, .z64, .n64, .gba, .gb, .nds, .md, .zip, .iso, .chd</div>
+                            </div>
+
+                            <div id="rom-selected-info" style="font-size:13px; font-weight:700; color:var(--ns-mint); min-height:20px; margin-bottom:12px;"></div>
+
+                            <div style="margin-bottom:14px;">
+                                <label for="bios-input" style="display:block; font-size:12px; color:var(--ns-muted); margin-bottom:6px;">
+                                    BIOS opcional (PSX, Sega CD, Saturn)
+                                </label>
+                                <input id="bios-input" type="file" class="ns-field">
+                            </div>
+
+                            <button id="launch-btn" class="ns-primary-btn" type="button" data-nav-item>▶ Iniciar Emulación</button>
+                        </div>
+
+                        <div class="ns-card">
+                            <div class="ns-card-head">
+                                <h2>Biblioteca Local (./roms)</h2>
+                                <input id="rom-search" type="search" class="ns-field" style="max-width:210px; padding:6px 10px;" placeholder="Filtrar ROMs...">
+                            </div>
+                            <div id="local-roms-list" style="display:flex; flex-direction:column; gap:8px; max-height:310px; overflow-y:auto;"></div>
                         </div>
                     </div>
+                </section>
 
-                    <div id="systems-list" class="systems-list"></div>
+                <!-- TAB 4: Video, Performance & Theme Settings -->
+                <section id="panel-settings" class="ns-tab-panel" role="tabpanel">
+                    <div class="ns-card">
+                        <div class="ns-card-head">
+                            <h2>Ajustes de Calidad, Fotogramas y Diseño</h2>
+                        </div>
+                        <div class="ns-settings-grid">
+                            <div class="ns-setting-row">
+                                <label for="set-theme">Tema de Interfaz</label>
+                                <select id="set-theme" class="ns-field" data-nav-item>
+                                    <option value="neostation">NeoStation Oscuro (Ámbar)</option>
+                                    <option value="clounet">CLOUNET Game Night (Magenta)</option>
+                                </select>
+                            </div>
 
-                    <div id="rom-dropzone" class="dropzone">
-                        <input type="file" id="rom-input" title="Subir archivo ROM">
-                        <div class="font-pixel text-base text-white mb-1">Arrastra tu ROM aquí o haz clic</div>
-                        <div class="hint">Autodetecta .nes, .sfc, .z64, .gba, .gb, .nds, .md, .zip, .iso, .chd</div>
+                            <div class="ns-setting-row">
+                                <label for="set-shader">Calidad Visual / Shader</label>
+                                <select id="set-shader" class="ns-field" data-nav-item>
+                                    <option value="disabled">Rendimiento — Sin Shader (Máx. FPS)</option>
+                                    <option value="crt-easymode.glslp">CRT Suave (crt-easymode)</option>
+                                    <option value="crt-aperture.glslp">CRT Aperture</option>
+                                    <option value="2xScaleHQ.glslp">Nitidez 2xScaleHQ</option>
+                                    <option value="4xScaleHQ.glslp">Nitidez 4xScaleHQ</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-aspect">Relación de Pantalla</label>
+                                <select id="set-aspect" class="ns-field" data-nav-item>
+                                    <option value="auto">Automática por Consola (N64 4:3, GBA 3:2...)</option>
+                                    <option value="4:3">Forzar 4:3 Clásico</option>
+                                    <option value="16:9">Forzar 16:9</option>
+                                    <option value="stretch">Expandir al contenedor</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-ambilight">Fondo del Escenario 4:3</label>
+                                <select id="set-ambilight" class="ns-field" data-nav-item>
+                                    <option value="soft">Fondo Suave y Opaco (Recomendado)</option>
+                                    <option value="ambilight">Luz Ambiental Dinámica (4 Hz)</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-vsync">Sincronización Vertical (VSync)</label>
+                                <select id="set-vsync" class="ns-field" data-nav-item>
+                                    <option value="enabled">Activado (Sin tearing)</option>
+                                    <option value="disabled">Desactivado (Menor latencia)</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-fps">Contador de Fotogramas (FPS)</label>
+                                <select id="set-fps" class="ns-field" data-nav-item>
+                                    <option value="hide">Oculto</option>
+                                    <option value="show">Mostrar en pantalla</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-threads">Multihilo WASM (Threads)</label>
+                                <select id="set-threads" class="ns-field" data-nav-item>
+                                    <option value="auto">Auto (Activar en PSP/3DS/DOS si disponible)</option>
+                                    <option value="off">Desactivado</option>
+                                </select>
+                            </div>
+
+                            <div class="ns-setting-row">
+                                <label for="set-debug">Modo Diagnóstico EmulatorJS</label>
+                                <select id="set-debug" class="ns-field" data-nav-item>
+                                    <option value="off">Desactivado (Óptimo)</option>
+                                    <option value="on">Logs detallados en consola</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
+                </section>
+            </main>
 
-                    <div id="local-roms-box" style="display:none; margin-bottom:10px;">
-                        <select id="local-roms-select" class="lan-select"></select>
-                    </div>
-
-                    <div id="rom-selected-info" class="rom-selected-info"></div>
-
-                    <div style="margin-bottom:10px;">
-                        <label for="bios-input" class="hint" style="display:block; margin-bottom:4px;">
-                            BIOS opcional (PSX, Sega CD, Saturn...)
-                        </label>
-                        <input id="bios-input" type="file" class="lan-select">
-                    </div>
-
-                    <div class="options-row">
-                        <label id="threads-label" class="check-label">
-                            <input type="checkbox" id="threads-toggle">
-                            <span>Threads (PSP/3DS/DOS)</span>
-                        </label>
-                        <label class="check-label">
-                            <input type="checkbox" id="debug-toggle" checked>
-                            <span>Modo Debug (src/)</span>
-                        </label>
-                    </div>
-
-                    <button id="launch-btn" class="btn-rsvp-action" style="width:100%; justify-content:center; margin-bottom:0;" type="button">
-                        <span>▶ INICIAR JUEGO</span>
-                    </button>
+            <footer class="ns-bottombar">
+                <span>Sala: <strong id="footer-room">----</strong></span>
+                <div class="ns-legend">
+                    <span class="ns-legend-item"><span class="ns-keycap">✚</span> Navegar</span>
+                    <span class="ns-legend-item"><span class="ns-keycap">Ⓐ</span> Seleccionar</span>
+                    <span class="ns-legend-item"><span class="ns-keycap">Ⓧ</span> Cargar ROM</span>
+                    <span class="ns-legend-item"><span class="ns-keycap">Ⓑ</span> Volver</span>
                 </div>
-            </section>
+                <span>Alpha v2.0</span>
+            </footer>
         </div>
 
+        <!-- Fullscreen Emulation Stage with Soft Opaque 4:3 Backdrop -->
         <div id="emulator-stage">
-            <div class="hud-bar">
+            <canvas id="ambilight-canvas" width="32" height="18" aria-hidden="true"></canvas>
+
+            <div class="ns-stage-hud">
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span id="hud-system" class="chip-btn">CORE: NES</span>
-                    <div id="hud-players" class="hud-players"></div>
+                    <span id="hud-system" class="ns-pill">NES · 4:3</span>
+                    <div id="hud-players" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
                 </div>
                 <div style="display:flex; gap:8px;">
-                    <button id="hud-qr-btn" class="chip-btn" type="button">QR P1-P4</button>
-                    <button id="hud-exit-btn" class="chip-btn" type="button">Salir al Dashboard</button>
+                    <button id="hud-restart-btn" class="ns-icon-btn" type="button">Reiniciar Core</button>
+                    <button id="hud-qr-btn" class="ns-icon-btn" type="button">QR P1–P4</button>
+                    <button id="hud-exit-btn" class="ns-icon-btn" type="button">Salir al Menú</button>
                 </div>
             </div>
-            <div id="display"></div>
-        </div>
 
-        <div id="qr-modal" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-label="QR para unir jugadores">
-            <div class="qr-modal-card">
-                <div class="panel-head" style="width:100%; justify-content:center;"><h3>ESCANEA PARA UNIRTE</h3></div>
-                <div id="qr-modal-frame" class="qr-frame"></div>
-                <div id="qr-modal-url" class="url-box" style="width:100%;"></div>
-                <button id="qr-modal-close" class="chip-btn" type="button">Cerrar</button>
+            <div class="ns-stage-arena">
+                <div id="viewport-bezel" class="ns-viewport-bezel">
+                    <div id="display"></div>
+                    <div id="watchdog-banner" class="ns-watchdog-banner" role="alert">
+                        <div style="font-size:18px; font-weight:800;">La carga del emulador está tardando más de lo normal</div>
+                        <p id="watchdog-msg" style="font-size:13px; color:var(--ns-muted); max-width:440px;">
+                            Verifica tu conexión si el core se descarga por primera vez, o intenta reiniciar el núcleo.
+                        </p>
+                        <div style="display:flex; gap:10px;">
+                            <button id="watchdog-retry-btn" class="ns-icon-btn" type="button">Reintentar</button>
+                            <button id="watchdog-exit-btn" class="ns-icon-btn" type="button">Volver al Menú</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <script src="arcade/visual-fx.js"></script>
+        <!-- In-game QR Modal -->
+        <div id="qr-modal" class="ns-modal-backdrop" role="dialog" aria-modal="true" aria-label="Código QR">
+            <div class="ns-card" style="max-width:380px; width:100%; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center;">
+                <h2 style="font-size:16px;">Escanea para unirte (P1–P4)</h2>
+                <div id="qr-modal-frame" class="ns-qr-box"></div>
+                <div id="qr-modal-url" class="ns-url-readout" style="width:100%;"></div>
+                <button id="qr-modal-close" class="ns-icon-btn" type="button">Cerrar</button>
+            </div>
+        </div>
+
         <script type="module" src="arcade/dashboard.js"></script>
     </body>
 </html>

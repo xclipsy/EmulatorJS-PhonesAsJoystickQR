@@ -3,20 +3,29 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-        <meta name="theme-color" content="#0c0416">
+        <meta name="theme-color" content="#111318">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+        <link rel="manifest" href="manifest.webmanifest">
+        <link rel="icon" href="assets/neon_pixel_fox_emblem.png" type="image/png">
         <title>PhoneStick Joystick</title>
         <link rel="stylesheet" href="arcade/controller.css">
     </head>
     <body>
-        <div id="game-night-bg-backdrop"></div>
-        <div id="game-night-pixel-grid"></div>
         <main id="join-screen" class="join-screen">
             <section class="join-card">
-                <h1 class="join-title">CONECTAR CELULAR</h1>
+                <div class="join-logo">
+                    <span class="dot" style="background:#ef4444;"></span>
+                    <span class="dot" style="background:#facc15;"></span>
+                    <span class="dot" style="background:#22c55e;"></span>
+                    <span class="dot" style="background:#38bdf8;"></span>
+                    <strong>PhoneStick</strong>
+                </div>
+                <h1 class="join-title">Conectar Celular como Mando</h1>
 
                 <div class="field-group">
-                    <label for="nickname-input">Tu Nickname</label>
-                    <input id="nickname-input" class="retro-field" type="text" maxlength="16" placeholder="Ej: MARIO_PRO" autocomplete="nickname">
+                    <label for="nickname-input">Nickname</label>
+                    <input id="nickname-input" class="retro-field" type="text" maxlength="16" placeholder="Ej: PLAYER_1" autocomplete="nickname">
                 </div>
 
                 <div class="field-group">
@@ -25,7 +34,7 @@
                 </div>
 
                 <div class="field-group">
-                    <label>Jugador (Slot)</label>
+                    <label>Ranura de Jugador</label>
                     <div id="slot-picker" class="slot-picker">
                         <button type="button" class="slot-opt active" data-slot="auto">AUTO</button>
                         <button type="button" class="slot-opt" data-slot="0">P1</button>
@@ -45,24 +54,49 @@
                 <div class="pad-identity">
                     <span id="badge-slot" class="badge-slot">P1</span>
                     <span id="badge-nick">PLAYER</span>
-                    <span id="badge-ping" class="badge-ping">⚡ WS-BIN</span>
+                    <span id="badge-ping" class="badge-ping">⚡ -- ms</span>
                 </div>
                 <div class="pad-tools">
-                    <button id="vibrate-btn" class="mini-btn" type="button">VIB: ON</button>
+                    <button id="edit-btn" class="mini-btn" type="button">⚙ EDITAR</button>
+                    <button id="turbo-btn" class="mini-btn" type="button">TURBO: OFF</button>
+                    <button id="vibrate-btn" class="mini-btn" type="button">VIB: FUERTE</button>
                     <button id="fullscreen-btn" class="mini-btn" type="button">FULL</button>
                     <button id="leave-btn" class="mini-btn" type="button">SALIR</button>
                 </div>
             </header>
 
-            <div id="shoulders-row" class="shoulders-row"></div>
+            <!-- Layout Editor Toolbar (visible in Edit Mode) -->
+            <div id="edit-toolbar" class="edit-toolbar">
+                <span class="edit-hint">Toca 2 botones para intercambiarlos o arrastra cada zona</span>
+                <div class="edit-controls">
+                    <button id="lefthand-btn" class="mini-btn" type="button">Zurdo: OFF</button>
+                    <button id="dpadmode-btn" class="mini-btn" type="button">D-Pad: 8-Dir</button>
+                    <label class="edit-slider">
+                        <span>Tamaño</span>
+                        <input id="scale-range" type="range" min="85" max="125" step="5" value="100">
+                    </label>
+                    <label class="edit-slider">
+                        <span>Opacidad</span>
+                        <input id="opacity-range" type="range" min="60" max="100" step="5" value="100">
+                    </label>
+                    <label class="edit-slider">
+                        <span>Deadzone</span>
+                        <input id="deadzone-range" type="range" min="4" max="20" step="2" value="8">
+                    </label>
+                    <button id="reset-layout-btn" class="mini-btn" type="button">Restablecer</button>
+                    <button id="done-edit-btn" class="mini-btn done" type="button">✓ Listo</button>
+                </div>
+            </div>
 
-            <div class="pad-main">
-                <div id="left-zone" class="left-zone"></div>
-                <div class="center-zone">
+            <div id="shoulders-row" class="shoulders-row" data-zone="shoulders"></div>
+
+            <div id="pad-main" class="pad-main">
+                <div id="left-zone" class="left-zone" data-zone="left"></div>
+                <div id="center-zone" class="center-zone" data-zone="center">
                     <div id="system-pill" class="system-pill">NES</div>
                     <div id="center-buttons" class="center-buttons"></div>
                 </div>
-                <div id="right-zone" class="right-zone"></div>
+                <div id="right-zone" class="right-zone" data-zone="right"></div>
             </div>
         </section>
 

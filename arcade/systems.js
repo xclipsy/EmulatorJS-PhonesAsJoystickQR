@@ -133,7 +133,7 @@ export const ALL_SYSTEMS = [
     ...FEATURED_SYSTEMS.map((s) => ({ ...s, featured: true })),
     { id: "gb", name: "Game Boy / Color", fullName: "Nintendo Game Boy & GBC", year: "1989", era: "8-BIT", accent: "#a3e635", extensions: ["gb", "gbc"] },
     { id: "nds", name: "Nintendo DS", fullName: "Nintendo DS Dual Screen", year: "2004", era: "HANDHELD", accent: "#cbd5e1", extensions: ["nds"] },
-    { id: "psp", name: "PSP", fullName: "PlayStation Portable", year: "2004", era: "HANDHELD", accent: "#818cf8", extensions: ["cso", "pbp", "iso"], requiresThreads: true },
+    { id: "psp", name: "PSP", fullName: "PlayStation Portable", year: "2004", era: "HANDHELD", accent: "#818cf8", extensions: ["cso", "pbp", "iso"], requiresThreads: true, requiresWebGL2: true },
     { id: "segaMS", name: "Master System", fullName: "Sega Master System", year: "1985", era: "8-BIT", accent: "#f43f5e", extensions: ["sms"] },
     { id: "segaGG", name: "Game Gear", fullName: "Sega Game Gear", year: "1990", era: "8-BIT", accent: "#3b82f6", extensions: ["gg"] },
     { id: "segaCD", name: "Sega CD", fullName: "Sega Mega-CD", year: "1991", era: "16-BIT CD", accent: "#06b6d4", extensions: ["cue", "iso", "chd"] },
@@ -160,7 +160,7 @@ export const ALL_SYSTEMS = [
     { id: "pet", name: "Commodore PET", fullName: "Commodore PET", year: "1977", era: "HOME PC", accent: "#94a3b8", extensions: ["prg"] },
     { id: "amiga", name: "Amiga", fullName: "Commodore Amiga (PUAE)", year: "1985", era: "16/32-BIT", accent: "#f43f5e", extensions: ["adf", "dms", "ipf", "lha"] },
     { id: "dos", name: "DOSBox Pure", fullName: "MS-DOS PC", year: "1981", era: "X86 PC", accent: "#10b981", extensions: ["exe", "com", "dosz"], requiresThreads: true },
-    { id: "3ds", name: "Nintendo 3DS", fullName: "Nintendo 3DS (Azahar)", year: "2011", era: "HANDHELD", accent: "#fb7185", extensions: ["3ds", "cci", "cia", "cxi"], requiresThreads: true }
+    { id: "3ds", name: "Nintendo 3DS", fullName: "Nintendo 3DS (Azahar)", year: "2011", era: "HANDHELD", accent: "#fb7185", extensions: ["3ds", "cci", "cia", "cxi"], requiresThreads: true, requiresWebGL2: true }
 ];
 
 const EXT_TO_CORE = {
@@ -196,6 +196,22 @@ export function detectSystemFromFilename(filename) {
 
 export function getSystemMeta(systemId) {
     return ALL_SYSTEMS.find((s) => s.id === systemId) || ALL_SYSTEMS[0];
+}
+
+const ASPECT_BY_SYSTEM = {
+    gba: { label: "3:2", css: "3 / 2", ratio: 1.5 },
+    gb: { label: "10:9", css: "10 / 9", ratio: 10 / 9 },
+    segaGG: { label: "10:9", css: "10 / 9", ratio: 10 / 9 },
+    nds: { label: "2:3", css: "2 / 3", ratio: 2 / 3 },
+    psp: { label: "16:9", css: "16 / 9", ratio: 16 / 9 },
+    vb: { label: "12:7", css: "12 / 7", ratio: 12 / 7 },
+    ngp: { label: "20:19", css: "20 / 19", ratio: 20 / 19 },
+    ws: { label: "14:9", css: "14 / 9", ratio: 14 / 9 },
+    lynx: { label: "16:10", css: "16 / 10", ratio: 1.6 }
+};
+
+export function getSystemAspect(systemId) {
+    return ASPECT_BY_SYSTEM[systemId] || { label: "4:3", css: "4 / 3", ratio: 4 / 3 };
 }
 
 // Button IDs match RetroArch / EmulatorJS simulateInput indices in data/src/frontend.js

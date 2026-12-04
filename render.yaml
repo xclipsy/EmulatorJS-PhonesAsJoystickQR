@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install --omit=optional
-    startCommand: node server.js
+    startCommand: 1
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
