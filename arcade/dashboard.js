@@ -7,6 +7,7 @@ import {
 import { soundEngine } from "./sound.js";
 import { HostJoystickBridge } from "./host-bridge.js";
 import { SpatialNavigator } from "./ui-nav.js";
+import { getConsoleSvg } from "./console-icons.js";
 
 const TAB_ORDER = ["consoles", "qr", "roms", "settings"];
 
@@ -55,7 +56,6 @@ const state = {
 };
 
 const els = {
-    serverPill: document.getElementById("server-pill"),
     playersPill: document.getElementById("players-pill"),
     clockReadout: document.getElementById("clock-readout"),
     muteBtn: document.getElementById("mute-btn"),
@@ -209,11 +209,7 @@ function pulseSlot(slot) {
 
 function renderConnectionState() {
     els.footerRoom.textContent = state.roomId;
-    if (state.serverHealthy && state.roomId !== "----") {
-        els.serverPill.textContent = `Sala ${state.roomId}`;
-        els.serverPill.className = "ns-pill online";
-    }
-    els.playersPill.textContent = `🎮 ${state.players.length}/4`;
+    els.playersPill.textContent = `${state.players.length}/4`;
 
     const slotByIdx = new Map(state.players.map((p) => [p.slot, p]));
     els.playersGrid.innerHTML = "";
@@ -272,15 +268,15 @@ function countRomsForSystem(systemId) {
 function renderConsoleGrid() {
     els.consoleGrid.innerHTML = "";
 
-    // Tile 0: ALL (NeoStation hero card)
+    // Tile 0: ALL
     const allTile = document.createElement("button");
     allTile.type = "button";
     allTile.className = "ns-tile ns-tile--all";
     allTile.dataset.navItem = "true";
+    allTile.style.setProperty("--tile-accent", "#38bdf8");
     allTile.innerHTML = `
-        <span class="ns-tile-era">39 Sistemas</span>
-        <div class="ns-tile-logo" style="font-size:clamp(24px, 2.4vw, 34px);">ALL<span class="ns-tile-sub">TODOS</span></div>
-        <span class="ns-tile-count">${state.localRoms.length ? `${state.localRoms.length} Games` : "Cargar ROM"}</span>
+        <div class="ns-tile-icon">${getConsoleSvg("all")}</div>
+        <span class="ns-tile-title">ALL (${state.localRoms.length || 39})</span>
     `;
     allTile.addEventListener("click", () => {
         state.filterByConsole = false;
@@ -294,32 +290,35 @@ function renderConsoleGrid() {
         .filter(Boolean);
 
     for (const sys of orderedSystems) {
-        const aspect = getSystemAspect(sys.id);
         const romCount = countRomsForSystem(sys.id);
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = `ns-tile ${state.selectedSystem === sys.id ? "selected" : ""}`;
         tile.dataset.navItem = "true";
         tile.style.setProperty("--tile-accent", sys.accent);
-        tile.style.setProperty("--tile-tint", sys.accent);
 
-        const countText = romCount > 0 ? `${romCount} Games` : `${aspect.label} · .${sys.extensions[0]}`;
+        const label = romCount > 0 ? `${sys.name} (${romCount})` : sys.name;
         tile.innerHTML = `
-            <span class="ns-tile-era">${sys.era}</span>
-            <div class="ns-tile-logo">${sys.name}<span class="ns-tile-sub">${sys.year}</span></div>
-            <span class="ns-tile-count">${countText}</span>
+            <div class="ns-tile-icon">
+                <img src="assets/systems/${sys.id}.png" alt="${sys.name}" class="ns-tile-img" loading="lazy">
+            </div>
+            <span class="ns-tile-title">${label}</span>
         `;
+        const img = tile.querySelector("img");
+        img.addEventListener("error", () => {
+            if (!img.dataset.triedSvg) {
+                img.dataset.triedSvg = "1";
+                img.src = `assets/systems/${sys.id}.svg`;
+                return;
+            }
+            tile.querySelector(".ns-tile-icon").innerHTML = getConsoleSvg(sys.id);
+        });
 
         tile.addEventListener("click", () => {
-            const alreadySelected = state.selectedSystem === sys.id;
             selectSystem(sys.id);
             state.filterByConsole = true;
             renderLocalRoms();
-            if (alreadySelected) {
-                switchTab("roms");
-            } else {
-                switchTab("roms");
-            }
+            switchTab("roms");
         });
         els.consoleGrid.appendChild(tile);
     }
@@ -439,13 +438,11 @@ async function waitHealthAndLoadInfo() {
         } catch {
             // Server still waking up on cold start
         }
-        els.serverPill.textContent = "Despertando servidor...";
         await new Promise((r) => setTimeout(r, 2000));
     }
 
     state.serverHealthy = healthy;
     if (!healthy) {
-        els.serverPill.textContent = "Sin servidor";
         return;
     }
 

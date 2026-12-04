@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#422006"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#g)"/>
+  <circle cx="100" cy="84" r="68" fill="#eab308" opacity="0.14"/>
+  <rect x="68" y="46" width="64" height="90" rx="10" fill="#292524" stroke="#eab308" stroke-width="4"/><rect x="80" y="56" width="40" height="36" rx="4" fill="#d97706" opacity="0.8"/><circle cx="100" cy="114" r="14" fill="#fbbf24"/>
+  <text x="100" y="156" text-anchor="middle" fill="#eab308" font-family="sans-serif" font-weight="800" font-size="11" letter-spacing="1.5">MATTEL</text>
+</svg>

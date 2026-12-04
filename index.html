@@ -10,35 +10,32 @@
     <body>
         <div class="ns-app" id="ns-app">
             <header class="ns-topbar">
-                <div class="ns-brand">
-                    <div class="ns-logo-mark" aria-hidden="true">
-                        <div class="ns-logo-dots">
-                            <span style="background:#ef4444;"></span>
-                            <span style="background:#facc15;"></span>
-                            <span style="background:#22c55e;"></span>
-                            <span style="background:#38bdf8;"></span>
-                        </div>
-                        <span class="ns-logo-text">PS</span>
-                    </div>
-                    <span class="ns-brand-label">PhoneStick</span>
-                </div>
-
                 <nav class="ns-nav-center" aria-label="Secciones principales">
                     <button id="btn-lb" class="ns-bumper" type="button" title="Pestaña anterior (Q)">LB</button>
                     <div class="ns-tabs" role="tablist">
-                        <button class="ns-tab active" role="tab" data-tab="consoles" type="button">⊞ Consolas</button>
-                        <button class="ns-tab" role="tab" data-tab="qr" type="button">📱 QR &amp; Mandos</button>
-                        <button class="ns-tab" role="tab" data-tab="roms" type="button">💾 ROMs</button>
-                        <button class="ns-tab" role="tab" data-tab="settings" type="button">⚙ Ajustes</button>
+                        <button class="ns-tab active" role="tab" data-tab="consoles" type="button" title="Consolas">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                        </button>
+                        <button class="ns-tab" role="tab" data-tab="qr" type="button" title="QR y Mandos">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                        </button>
+                        <button class="ns-tab" role="tab" data-tab="roms" type="button" title="ROMs">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/></svg>
+                        </button>
+                        <button class="ns-tab" role="tab" data-tab="settings" type="button" title="Ajustes">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.49.49 0 0 0-.49-.42h-3.84a.49.49 0 0 0-.49.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.4.31.6.22l2.39-.96c.51.4 1.05.71 1.63.94l.36 2.54c.05.24.25.42.49.42h3.84c.24 0 .44-.18.49-.42l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+                        </button>
                     </div>
                     <button id="btn-rb" class="ns-bumper" type="button" title="Siguiente pestaña (E)">RB</button>
                 </nav>
 
                 <div class="ns-status-right">
-                    <span id="server-pill" class="ns-pill warming">Conectando...</span>
-                    <span id="players-pill" class="ns-pill">🎮 0/4</span>
+                    <span id="players-pill" class="ns-status-text">0/4</span>
                     <span id="clock-readout" style="font-variant-numeric:tabular-nums;">--:--</span>
                     <button id="mute-btn" class="ns-icon-btn" type="button">SFX: ON</button>
+                    <div class="ns-brand">
+                        <span class="ns-logo-text">PhoneStick</span>
+                    </div>
                 </div>
             </header>
 
