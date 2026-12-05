@@ -33,7 +33,15 @@
                     <span id="players-pill" class="ns-status-text">0/4</span>
                     <span id="clock-readout" style="font-variant-numeric:tabular-nums;">--:--</span>
                     <div class="ns-brand">
-                        <span class="ns-logo-text">PhoneStick</span>
+                        <span class="ns-logo-text">
+                            <span class="ns-logo-dots" aria-hidden="true">
+                                <span style="background:#ef4444;"></span>
+                                <span style="background:#facc15;"></span>
+                                <span style="background:#22c55e;"></span>
+                                <span style="background:#38bdf8;"></span>
+                            </span>
+                            PS
+                        </span>
                     </div>
                 </div>
             </header>
@@ -196,12 +204,19 @@
             <footer class="ns-bottombar">
                 <span>Sala: <strong id="footer-room">----</strong></span>
                 <div class="ns-legend">
-                    <span class="ns-legend-item"><span class="ns-keycap">✚</span> Navegar</span>
-                    <span class="ns-legend-item"><span class="ns-keycap">Ⓐ</span> Seleccionar</span>
-                    <span class="ns-legend-item"><span class="ns-keycap">Ⓧ</span> Cargar ROM</span>
-                    <span class="ns-legend-item"><span class="ns-keycap">Ⓑ</span> Volver</span>
+                    <span class="ns-legend-item">
+                        <span class="ns-keycap ns-keycap--icon" aria-hidden="true">
+                            <svg viewBox="0 0 20 20" width="13" height="13" fill="currentColor">
+                                <path d="M8 2h4v6h6v4h-6v6H8v-6H2V8h6V2z"/>
+                            </svg>
+                        </span>
+                        Navegar
+                    </span>
+                    <span class="ns-legend-item"><span class="ns-keycap">A</span> Seleccionar</span>
+                    <span class="ns-legend-item"><span class="ns-keycap">X</span> Cargar ROM</span>
+                    <span class="ns-legend-item"><span class="ns-keycap">B</span> Volver</span>
                 </div>
-                <span>Alpha v2.0</span>
+                <span class="ns-version-label">Alpha v2.0</span>
             </footer>
         </div>
 

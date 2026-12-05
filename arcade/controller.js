@@ -246,7 +246,24 @@ function handleIncomingBinary(buf) {
         state.rttJitter = state.rttJitter * 0.7 + Math.abs(rtt - state.rttAvg) * 0.3;
         state.rttAvg = state.rttAvg * 0.75 + rtt * 0.25;
     }
-    els.badgePing.textContent = `⚡ ${state.transport} ${state.rttAvg.toFixed(0)}ms`;
+    els.badgePing.textContent = `${state.transport} ${state.rttAvg.toFixed(0)}ms`;
+}
+
+// Vector SVG glyphs for PlayStation symbols and N64 C-buttons matching LethalTheme-ES
+const FACE_GLYPH_SVGS = {
+    "△": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4.5 20,18.5 4,18.5"/></svg>`,
+    "○": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="7.2"/></svg>`,
+    "×": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>`,
+    "□": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="5.5" y="5.5" width="13" height="13" rx="1.8"/></svg>`,
+    "C▲": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 6l7 11H5z"/></svg>`,
+    "C▼": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 18L5 7h14z"/></svg>`,
+    "C◄": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 12l11-7v14z"/></svg>`,
+    "C►": `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 12L7 19V5z"/></svg>`
+};
+
+function renderFaceGlyph(label) {
+    if (FACE_GLYPH_SVGS[label]) return FACE_GLYPH_SVGS[label];
+    return `<span>${label}</span>`;
 }
 
 // Capture pointer on down and never release on pointerleave so slight thumb drift never drops input
@@ -358,10 +375,18 @@ function createDpad() {
     const pad = document.createElement("div");
     pad.className = "dpad-pad";
     pad.innerHTML = `
-        <div class="dpad-arm dpad-up">▲</div>
-        <div class="dpad-arm dpad-down">▼</div>
-        <div class="dpad-arm dpad-left">◄</div>
-        <div class="dpad-arm dpad-right">►</div>
+        <div class="dpad-arm dpad-up">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+        </div>
+        <div class="dpad-arm dpad-down">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="dpad-arm dpad-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </div>
+        <div class="dpad-arm dpad-right">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+        </div>
         <div class="dpad-center"></div>
     `;
 
@@ -541,7 +566,7 @@ function renderControllerLayout(systemId) {
     const meta = getSystemMeta(systemId);
     const layout = getControlLayout(systemId);
 
-    document.documentElement.style.setProperty("--pad-accent", layout.theme || "#e5a93c");
+    document.documentElement.style.setProperty("--pad-accent", layout.theme || "#8762b8");
     els.systemPill.textContent = `${meta.name} · ${layout.label}`;
     applyCustomVars();
 
@@ -611,7 +636,8 @@ function renderControllerLayout(systemId) {
             btn.type = "button";
             btn.className = `face-btn pos-${f.pos}`;
             btn.style.setProperty("--btn-color", f.color);
-            btn.textContent = f.label;
+            btn.innerHTML = renderFaceGlyph(f.label);
+            btn.setAttribute("aria-label", f.label);
             bindButtonEl(btn, f.id, 12, true, idx);
             if (f.pos.startsWith("c-")) cCluster.appendChild(btn);
             else ab.appendChild(btn);
@@ -625,8 +651,9 @@ function renderControllerLayout(systemId) {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = `face-btn ${f.pos ? `pos-${f.pos}` : ""}`;
-            btn.style.setProperty("--btn-color", f.color || "#e5a93c");
-            btn.textContent = f.label;
+            btn.style.setProperty("--btn-color", f.color || "#8762b8");
+            btn.innerHTML = renderFaceGlyph(f.label);
+            btn.setAttribute("aria-label", f.label);
             bindButtonEl(btn, f.id, 12, true, idx);
             cluster.appendChild(btn);
         });
@@ -653,7 +680,7 @@ async function handleOffer(sdp) {
 
         dc.onopen = () => {
             state.transport = "WebRTC";
-            els.badgePing.textContent = "⚡ WebRTC P2P";
+            els.badgePing.textContent = "WebRTC P2P";
             transmitSnapshot(false);
         };
         dc.onclose = () => {

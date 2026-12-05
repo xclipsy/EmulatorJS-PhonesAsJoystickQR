@@ -1,12 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap');
 
+@font-face {
+    font-family: 'CalSans';
+    src: url('../assets/fonts/CalSans.ttf') format('truetype');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
-    --pad-bg: #101217;
-    --pad-surface: #181b23;
-    --pad-accent: #e5a93c;
+    --pad-bg: #0c0a12;
+    --pad-surface: rgba(21, 25, 31, 0.92);
+    --pad-card: rgba(20, 17, 31, 0.88);
+    --pad-accent: #8762b8;
     --pad-cyan: #38bdf8;
     --pad-mint: #34d399;
-    --border-dim: rgba(255, 255, 255, 0.12);
+    --pad-muted: #a897bd;
+    --border-dim: rgba(168, 151, 189, 0.18);
     --btn-scale: 1;
     --pad-opacity: 1;
 }
@@ -24,8 +34,13 @@ html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 0%, #1c202b 0%, #0d0f14 75%);
-    color: #f3f4f6;
+    background-color: var(--pad-bg);
+    background-image:
+        radial-gradient(circle at 50% 0%, rgba(120, 81, 168, 0.16) 0%, rgba(0, 0, 0, 0.72) 75%),
+        url("../assets/background/dark-bg.png");
+    background-size: cover, cover;
+    background-position: center, center;
+    color: #f3eff8;
     font-family: 'Inter', -apple-system, sans-serif;
     touch-action: none;
 }
@@ -44,9 +59,10 @@ html, body {
 .join-card {
     width: 100%;
     max-width: 400px;
-    background: var(--pad-surface);
+    background: var(--pad-card);
+    backdrop-filter: blur(14px);
     border: 1px solid var(--border-dim);
-    border-radius: 16px;
+    border-radius: 18px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     padding: 24px;
     display: flex;
@@ -58,19 +74,39 @@ html, body {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    font-size: 14px;
 }
 
-.join-logo .dot {
-    width: 7px;
-    height: 7px;
+.ps-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px 14px 5px;
+    border-radius: 10px;
+    background: #000000;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: 'CalSans', sans-serif;
+    font-size: 17px;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffffff;
+}
+
+.ps-dots {
+    display: flex;
+    gap: 3px;
+}
+
+.ps-dots span {
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
 }
 
 .join-title {
-    font-size: 18px;
-    font-weight: 800;
+    font-family: 'CalSans', 'Inter', sans-serif;
+    font-size: 19px;
+    letter-spacing: 0.3px;
     text-align: center;
     color: #fff;
 }
@@ -84,14 +120,14 @@ html, body {
 .field-group label {
     font-size: 11.5px;
     font-weight: 700;
-    color: #9ca3af;
+    color: var(--pad-muted);
 }
 
 .retro-field {
     width: 100%;
     padding: 11px 12px;
     border-radius: 10px;
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(0, 0, 0, 0.45);
     border: 1px solid var(--border-dim);
     color: #fff;
     font-family: 'JetBrains Mono', monospace;
@@ -116,30 +152,31 @@ html, body {
 .slot-opt {
     padding: 9px 4px;
     border-radius: 8px;
-    background: rgba(0, 0, 0, 0.35);
+    background: rgba(0, 0, 0, 0.38);
     border: 1px solid var(--border-dim);
-    color: #9ca3af;
-    font-size: 11px;
-    font-weight: 800;
+    color: var(--pad-muted);
+    font-family: 'CalSans', 'Inter', sans-serif;
+    font-size: 11.5px;
     cursor: pointer;
 }
 
 .slot-opt.active {
     border-color: var(--pad-accent);
-    background: rgba(229, 169, 60, 0.18);
-    color: var(--pad-accent);
+    background: rgba(135, 98, 184, 0.24);
+    color: #ffffff;
 }
 
 .btn-play {
     padding: 14px;
     border-radius: 11px;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.16);
     background: var(--pad-accent);
-    color: #111318;
-    font-size: 16px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
+    color: #ffffff;
+    font-family: 'CalSans', 'Inter', sans-serif;
+    font-size: 17px;
+    letter-spacing: 0.6px;
     cursor: pointer;
+    box-shadow: 0 8px 24px rgba(135, 98, 184, 0.4);
 }
 
 .join-error {
@@ -173,10 +210,11 @@ html, body {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 5px 10px;
+    padding: 5px 12px;
     border-radius: 10px;
-    background: rgba(24, 27, 35, 0.9);
+    background: rgba(21, 25, 31, 0.94);
     border: 1px solid var(--border-dim);
+    backdrop-filter: blur(12px);
     font-size: 11.5px;
     flex-shrink: 0;
     z-index: 30;
@@ -190,13 +228,26 @@ html, body {
 }
 
 .badge-slot {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 2px 7px;
+    font-family: 'CalSans', sans-serif;
+    font-size: 11.5px;
+    padding: 2px 8px;
     border-radius: 6px;
-    background: rgba(229, 169, 60, 0.18);
-    color: var(--pad-accent);
+    background: rgba(135, 98, 184, 0.22);
+    color: #fff;
     border: 1px solid var(--pad-accent);
+}
+
+.ping-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--pad-mint);
+}
+
+.wifi-icon {
+    width: 14px;
+    height: 14px;
+    filter: invert(74%) sepia(44%) saturate(585%) hue-rotate(106deg) brightness(96%) contrast(88%);
 }
 
 .badge-ping {
@@ -226,7 +277,8 @@ html, body {
 
 .mini-btn.active {
     border-color: var(--pad-accent);
-    color: var(--pad-accent);
+    color: #fff;
+    background: rgba(135, 98, 184, 0.25);
 }
 
 .mini-btn.done {
@@ -243,7 +295,7 @@ html, body {
     gap: 10px;
     padding: 6px 10px;
     border-radius: 10px;
-    background: rgba(229, 169, 60, 0.14);
+    background: rgba(21, 25, 31, 0.94);
     border: 1px dashed var(--pad-accent);
     font-size: 11px;
     flex-wrap: wrap;
@@ -256,7 +308,7 @@ html, body {
 
 .edit-hint {
     font-weight: 700;
-    color: var(--pad-accent);
+    color: var(--pad-muted);
 }
 
 .edit-controls {
@@ -279,9 +331,8 @@ html, body {
     touch-action: pan-x;
 }
 
-/* Zones & Edit Outline */
 .pad-screen.editing [data-zone] {
-    outline: 1.5px dashed rgba(229, 169, 60, 0.65);
+    outline: 1.5px dashed rgba(168, 151, 189, 0.65);
     border-radius: 12px;
 }
 
@@ -293,7 +344,7 @@ html, body {
     box-shadow: 0 0 0 4px #fde047 !important;
 }
 
-/* Shoulders */
+/* Tactile Satin Shoulders (LB / RB / L / R / Z) */
 .shoulders-row {
     display: flex;
     justify-content: space-between;
@@ -312,21 +363,25 @@ html, body {
 .shoulder-btn {
     min-width: calc(74px * var(--btn-scale));
     height: calc(35px * var(--btn-scale));
-    border-radius: 9px;
-    border: 2px solid var(--pad-accent);
-    background: var(--pad-surface);
-    color: #fff;
+    border-radius: 11px;
+    border: 1.5px solid color-mix(in srgb, var(--pad-accent) 65%, rgba(255, 255, 255, 0.2));
+    background: linear-gradient(180deg, rgba(36, 38, 48, 0.95) 0%, rgba(18, 20, 27, 0.98) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 12px rgba(0, 0, 0, 0.45);
+    color: #ffffff;
+    font-family: 'CalSans', 'Inter', sans-serif;
     font-size: 14px;
-    font-weight: 800;
+    letter-spacing: 0.5px;
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease;
 }
 
 .shoulder-btn.pressed {
     background: var(--pad-accent);
-    color: #111318;
-    transform: translateY(2px);
+    color: #ffffff;
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--pad-accent) 65%, transparent);
 }
 
 /* Main Controller Body */
@@ -371,10 +426,10 @@ html, body {
 }
 
 .system-pill {
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.6px;
-    color: #9ca3af;
+    font-family: 'CalSans', 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.7px;
+    color: var(--pad-muted);
     text-transform: uppercase;
 }
 
@@ -386,108 +441,176 @@ html, body {
 }
 
 .meta-btn {
-    padding: 8px 13px;
+    padding: 7px 14px;
     border-radius: 999px;
     border: 1.5px solid var(--border-dim);
-    background: var(--pad-surface);
-    color: #f3f4f6;
-    font-size: 11.5px;
-    font-weight: 800;
+    background: linear-gradient(180deg, rgba(32, 35, 45, 0.94) 0%, rgba(16, 18, 24, 0.98) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 3px 8px rgba(0, 0, 0, 0.45);
+    color: #e5e7eb;
+    font-family: 'CalSans', 'Inter', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.6px;
     min-width: 68px;
     text-align: center;
 }
 
 .meta-btn.pressed {
     background: var(--pad-accent);
-    color: #111318;
-    border-color: #fff;
+    color: #ffffff;
+    border-color: #ffffff;
+    box-shadow: 0 0 14px var(--pad-accent);
 }
 
-/* Slideable D-Pad */
+/* Unified Molded Cross D-Pad (iiSU / LethalTheme-ES style) */
 .dpad-pad {
     position: relative;
     width: calc(min(174px, 37vw, 46vh) * var(--btn-scale));
     height: calc(min(174px, 37vw, 46vh) * var(--btn-scale));
     border-radius: 50%;
-    background: radial-gradient(circle, #202430 0%, #12151c 75%);
+    background: radial-gradient(circle at 50% 45%, rgba(28, 31, 42, 0.92) 0%, rgba(11, 13, 19, 0.96) 78%);
     border: 2px solid var(--border-dim);
-    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7);
+    box-shadow:
+        inset 0 4px 16px rgba(0, 0, 0, 0.75),
+        0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.dpad-cross-shell {
+    position: absolute;
+    inset: 9%;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
 }
 
 .dpad-arm {
     position: absolute;
-    background: #252a38;
-    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(180deg, #272b3a 0%, #191c26 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #cbd5e1;
-    font-size: 16px;
-    font-weight: 800;
+    color: rgba(255, 255, 255, 0.55);
     pointer-events: none;
+    transition: background 0.08s ease, color 0.08s ease, box-shadow 0.08s ease;
+}
+
+.dpad-arm svg {
+    width: 44%;
+    height: 44%;
 }
 
 .dpad-arm.active {
-    background: var(--pad-accent);
-    color: #111318;
-    border-color: #fff;
+    background: linear-gradient(145deg, var(--pad-accent), color-mix(in srgb, var(--pad-accent) 70%, #ffffff));
+    color: #ffffff;
+    box-shadow: 0 0 18px var(--pad-accent);
+    z-index: 3;
 }
 
-.dpad-up    { left: 34%; top: 6%; width: 32%; height: 32%; border-radius: 8px 8px 2px 2px; }
-.dpad-down  { left: 34%; bottom: 6%; width: 32%; height: 32%; border-radius: 2px 2px 8px 8px; }
-.dpad-left  { top: 34%; left: 6%; width: 32%; height: 32%; border-radius: 8px 2px 2px 8px; }
-.dpad-right { top: 34%; right: 6%; width: 32%; height: 32%; border-radius: 2px 8px 8px 2px; }
+.dpad-up    { left: 34.5%; top: 8%; width: 31%; height: 31%; border-radius: 10px 10px 0 0; border: 1px solid rgba(255,255,255,0.1); border-bottom: none; }
+.dpad-down  { left: 34.5%; bottom: 8%; width: 31%; height: 31%; border-radius: 0 0 10px 10px; border: 1px solid rgba(255,255,255,0.1); border-top: none; }
+.dpad-left  { top: 34.5%; left: 8%; width: 31%; height: 31%; border-radius: 10px 0 0 10px; border: 1px solid rgba(255,255,255,0.1); border-right: none; }
+.dpad-right { top: 34.5%; right: 8%; width: 31%; height: 31%; border-radius: 0 10px 10px 0; border: 1px solid rgba(255,255,255,0.1); border-left: none; }
+
 .dpad-center {
     position: absolute;
-    left: 34%;
-    top: 34%;
-    width: 32%;
-    height: 32%;
-    background: #1c202b;
-    border-radius: 4px;
+    left: 34.5%;
+    top: 34.5%;
+    width: 31%;
+    height: 31%;
+    background: #1d202c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     pointer-events: none;
+    z-index: 2;
 }
 
-/* Analog Stick */
+.dpad-center::after {
+    content: "";
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+}
+
+/* Concentric Grip Analog Stick */
 .stick-base {
     position: relative;
     width: calc(min(130px, 29vw, 39vh) * var(--btn-scale));
     height: calc(min(130px, 29vw, 39vh) * var(--btn-scale));
     border-radius: 50%;
-    background: radial-gradient(circle, #202532 0%, #10131a 80%);
-    border: 2px solid var(--pad-cyan);
+    background: radial-gradient(circle, #1d202c 0%, #0d0f15 80%);
+    border: 2px solid color-mix(in srgb, var(--pad-accent) 65%, rgba(255, 255, 255, 0.2));
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.8), 0 0 18px rgba(135, 98, 184, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .stick-knob {
+    position: relative;
     width: 48%;
     height: 48%;
     border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7);
-    border: 2px solid #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    background: radial-gradient(circle at 35% 30%, #383d52 0%, #191c26 75%);
+    border: 2px solid var(--pad-accent);
+    box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.18),
+        0 6px 14px rgba(0, 0, 0, 0.7);
     pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Face Buttons */
+.stick-knob::after {
+    content: "";
+    width: 58%;
+    height: 58%;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+
+/* Action Face Buttons (iiSU / LethalTheme-ES Satin Glass + Colored Glyph) */
 .face-btn {
     border-radius: 50%;
-    border: 2.5px solid var(--btn-color, #e5a93c);
-    background: radial-gradient(circle at 30% 30%, #262b38, #141720);
-    color: #fff;
+    border: 2px solid color-mix(in srgb, var(--btn-color, #8762b8) 78%, rgba(255, 255, 255, 0.2));
+    background:
+        radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, #242836 0%, #13151e 85%);
+    color: var(--btn-color, #ffffff);
+    font-family: 'CalSans', 'Inter', sans-serif;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        0 0 12px color-mix(in srgb, var(--btn-color, #8762b8) 22%, transparent);
+    transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease, color 0.1s ease;
+}
+
+.face-btn svg {
+    width: 52%;
+    height: 52%;
+    pointer-events: none;
+}
+
+.face-btn span {
+    color: #f8fafc;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--btn-color, #8762b8) 70%, transparent);
+    pointer-events: none;
 }
 
 .face-btn.pressed {
-    background: var(--btn-color, #e5a93c);
-    color: #111318;
-    transform: scale(0.94);
+    background: var(--btn-color, #8762b8);
+    color: #0d0f14;
+    transform: scale(0.92);
+    box-shadow: 0 0 22px var(--btn-color, #8762b8);
+}
+
+.face-btn.pressed span {
+    color: #0d0f14;
+    text-shadow: none;
 }
 
 .face-duo {
@@ -499,7 +622,7 @@ html, body {
 .face-duo .face-btn {
     width: calc(min(74px, 17vw, 22vh) * var(--btn-scale));
     height: calc(min(74px, 17vw, 22vh) * var(--btn-scale));
-    font-size: 22px;
+    font-size: 23px;
 }
 
 .face-single .face-btn {
@@ -518,7 +641,7 @@ html, body {
     position: absolute;
     width: 35%;
     height: 35%;
-    font-size: 19px;
+    font-size: 20px;
 }
 
 .face-diamond .pos-top    { left: 32.5%; top: 2%; }
@@ -554,7 +677,7 @@ html, body {
 .n64-ab .face-btn {
     width: calc(min(62px, 14vw, 18vh) * var(--btn-scale));
     height: calc(min(62px, 14vw, 18vh) * var(--btn-scale));
-    font-size: 19px;
+    font-size: 20px;
 }
 
 .n64-c-cluster {

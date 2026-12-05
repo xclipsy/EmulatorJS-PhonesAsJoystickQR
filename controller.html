@@ -15,11 +15,15 @@
         <main id="join-screen" class="join-screen">
             <section class="join-card">
                 <div class="join-logo">
-                    <span class="dot" style="background:#ef4444;"></span>
-                    <span class="dot" style="background:#facc15;"></span>
-                    <span class="dot" style="background:#22c55e;"></span>
-                    <span class="dot" style="background:#38bdf8;"></span>
-                    <strong>PhoneStick</strong>
+                    <span class="ps-badge">
+                        <span class="ps-dots" aria-hidden="true">
+                            <span style="background:#ef4444;"></span>
+                            <span style="background:#facc15;"></span>
+                            <span style="background:#22c55e;"></span>
+                            <span style="background:#38bdf8;"></span>
+                        </span>
+                        PS
+                    </span>
                 </div>
                 <h1 class="join-title">Conectar Celular como Mando</h1>
 
@@ -54,7 +58,10 @@
                 <div class="pad-identity">
                     <span id="badge-slot" class="badge-slot">P1</span>
                     <span id="badge-nick">PLAYER</span>
-                    <span id="badge-ping" class="badge-ping">⚡ -- ms</span>
+                    <span class="ping-wrap">
+                        <img src="assets/wifi.svg" alt="" class="wifi-icon" aria-hidden="true">
+                        <span id="badge-ping" class="badge-ping">-- ms</span>
+                    </span>
                 </div>
                 <div class="pad-tools">
                     <button id="edit-btn" class="mini-btn" type="button">⚙ EDITAR</button>
