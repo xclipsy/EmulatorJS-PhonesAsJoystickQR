@@ -16,7 +16,7 @@
     --ns-border: rgba(168, 151, 189, 0.16);
     --ns-accent: #8762b8;
     --ns-accent-strong: #9f7aea;
-    --ns-accent-glow: rgba(135, 98, 184, 0.42);
+    --ns-accent-glow: rgba(63, 49, 86, 0.5);
     --ns-text: #f3eff8;
     --ns-muted: #a897bd;
     --ns-mint: #34d399;
@@ -111,24 +111,18 @@ html, body {
     color: #ffffff;
     padding: 6px 12px 5px;
     border-radius: 10px;
-    background: #000000;
-    border: none;
+    background: var(--ns-accent-glow);
+    border: 1px solid var(--ns-accent-strong);
     cursor: pointer;
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
-    box-shadow:
-        0 0 0 3px #000000,
-        0 0 0 4.5px var(--ns-accent-strong),
-        0 0 14px var(--ns-accent-glow);
+    box-shadow: 0 0 18px var(--ns-accent-glow);
 }
 
 .ns-logo-text:hover,
 .ns-logo-text:focus-visible {
     outline: none;
     transform: translateY(-1px);
-    box-shadow:
-        0 0 0 3px #000000,
-        0 0 0 4.5px var(--ns-accent-strong),
-        0 0 20px var(--ns-accent-glow);
+    box-shadow: 0 0 22px var(--ns-accent-glow);
 }
 
 .ns-logo-text:active {
