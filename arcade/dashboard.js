@@ -4,7 +4,6 @@ import {
     getSystemMeta,
     getSystemAspect
 } from "./systems.js";
-import { soundEngine } from "./sound.js";
 import { HostJoystickBridge } from "./host-bridge.js";
 import { SpatialNavigator } from "./ui-nav.js";
 
@@ -165,7 +164,6 @@ function applyImageAmbientColor(img, tile, cacheKey) {
     }
 }
 
-let prevPlayerCount = 0;
 
 function pulseBumper(btn) {
     if (!btn) return;
@@ -190,18 +188,13 @@ const nav = new SpatialNavigator({
             switchTab("consoles", -1);
         }
     },
-    onQuickRom: () => switchTab("roms", 1),
-    onMove: () => soundEngine.playHover()
+    onQuickRom: () => switchTab("roms", 1)
 });
 
 const bridge = new HostJoystickBridge({
     onStateChange: (snapshot) => {
         state.roomId = snapshot.roomId || "----";
         state.players = snapshot.players || [];
-        if (state.players.length > prevPlayerCount) {
-            soundEngine.playConnect();
-        }
-        prevPlayerCount = state.players.length;
         renderConnectionState();
         refreshQr();
     },
@@ -244,7 +237,6 @@ function switchTab(tabId, direction = 0) {
         }
     });
 
-    soundEngine.playSelect();
     requestAnimationFrame(() => nav.focusItem(0, false));
 }
 
@@ -439,7 +431,6 @@ function selectSystem(systemId) {
     els.hudSystem.textContent = `${meta.name} · ${aspect.label}`;
 
     validatePreflight(systemId);
-    soundEngine.playSelect();
     bridge.setSystem(systemId, getSelectedGameName());
     renderConsoleGrid();
     refreshQr();
@@ -471,7 +462,6 @@ function handleRomSelection(file, localPath = "") {
         bridge.setSystem(state.selectedSystem, getSelectedGameName());
     }
     els.romInfo.textContent = `ROM lista: ${filename} (${getSystemMeta(state.selectedSystem).name})`;
-    soundEngine.playCoin();
 }
 
 function renderLocalRoms() {
@@ -614,13 +604,11 @@ function startAmbilightLoop() {
 function launchEmulator() {
     const romUrl = state.selectedRomFile || state.selectedLocalRomPath;
     if (!romUrl) {
-        soundEngine.playError();
         els.romInfo.textContent = "Selecciona primero un archivo ROM para iniciar.";
         return;
     }
 
     const meta = getSystemMeta(state.selectedSystem);
-    soundEngine.playStart();
     nav.enabled = false;
 
     const gameName = getSelectedGameName();
@@ -741,6 +729,20 @@ function init() {
     });
     els.btnLb.addEventListener("click", () => nav.onTabStep(-1));
     els.btnRb.addEventListener("click", () => nav.onTabStep(1));
+
+    const logoHome = document.getElementById("logo-home");
+    const goToConsoles = () => {
+        state.filterByConsole = false;
+        renderLocalRoms();
+        if (state.activeTab !== "consoles") switchTab("consoles", -1);
+    };
+    logoHome.addEventListener("click", goToConsoles);
+    logoHome.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            goToConsoles();
+        }
+    });
 
     els.lanSelect.addEventListener("change", () => {
         if (els.lanSelect.value === "__PUBLIC__") {

@@ -1,5 +1,4 @@
 import { getControlLayout, getSystemMeta } from "./systems.js";
-import { soundEngine } from "./sound.js";
 import {
     PACKET_PING,
     PACKET_PONG,
@@ -762,7 +761,6 @@ function openSocket() {
             case "JOIN_ERROR":
                 state.intentionalLeave = true;
                 els.joinError.textContent = msg.error || "No se pudo unir a la sala.";
-                soundEngine.playError();
                 ws.close();
                 break;
 
@@ -809,7 +807,6 @@ function connectAndPlay() {
     const nickname = els.nickInput.value.trim() || "PLAYER";
     if (!roomId) {
         els.joinError.textContent = "Ingresa el código de sala.";
-        soundEngine.playError();
         return;
     }
 
@@ -819,7 +816,6 @@ function connectAndPlay() {
     state.intentionalLeave = false;
     els.joinError.textContent = "Conectando...";
 
-    soundEngine.playStart();
     if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
     }

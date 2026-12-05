@@ -1,11 +1,10 @@
 // Spatial grid & LB/RB tab navigation for Keyboard, Gamepad, and Phone P1 remote
 
 export class SpatialNavigator {
-    constructor({ onTabStep, onBack, onQuickRom, onMove }) {
+    constructor({ onTabStep, onBack, onQuickRom }) {
         this.onTabStep = onTabStep || (() => {});
         this.onBack = onBack || (() => {});
         this.onQuickRom = onQuickRom || (() => {});
-        this.onMove = onMove || (() => {});
         this.focusIndex = 0;
         this.enabled = true;
         this.bindKeyboard();
@@ -54,7 +53,6 @@ export class SpatialNavigator {
         else if (dir === "up") next = Math.max(0, this.focusIndex - cols);
         if (next !== this.focusIndex) {
             this.focusItem(next);
-            this.onMove();
         }
     }
 
