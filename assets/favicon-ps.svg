@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="13" cy="18" r="5" fill="#ef4444"/>
+  <circle cx="25.5" cy="18" r="5" fill="#facc15"/>
+  <circle cx="38.5" cy="18" r="5" fill="#22c55e"/>
+  <circle cx="51" cy="18" r="5" fill="#38bdf8"/>
+  <text x="32" y="54" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="34">PS</text>
+</svg>
