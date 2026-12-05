@@ -1,119 +1,92 @@
 <div align="center">
-
-<img width="300" src="docs/Logo-light.png#gh-dark-mode-only" alt="EmulatorJS Dark Mode Logo">
-<img width="300" src="docs/Logo.png#gh-light-mode-only" alt="EmulatorJS Light Mode Logo">
-
-<br>
-
-Self-hosted **JavaScript** emulation for various systems.
-
-[![License: GPLv3][Badge License]][Link License]
-[![Website][Badge Website]][Link Website]
-[![Usage Docs][Badge Usage]][Link Usage]
-[![Configurator][Badge Configurator]][Link Configurator]
-[![Live Demo][Badge Demo]][Link Demo]
-[![Contributors][Badge Contributors]][Link Contributors]
-
-Join our Discord server:
-
-[![Discord Badge](https://invidget.switchblade.xyz/6akryGkETU)](https://discord.gg/6akryGkETU)
-
+  <img src="docs/screenshots/logo.png" alt="PhoneStick Logo" width="88" />
+  <h1>PhoneStick — EmulatorJS PhonesAsJoystickQR</h1>
+  <p><strong>Convierte cualquier celular en un mando retro de baja latencia escaneando un código QR.</strong></p>
+  <p>
+    <em>Fork de <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> · Diseño visual inspirado en <a href="https://github.com/iisu-network/iiSU">iiSU</a> y <a href="https://github.com/LucasAlexandrou/LethalTheme-ES">LethalTheme-ES</a></em>
+  </p>
 </div>
 
 ---
 
-## Getting Started
+## ¿Qué es PhoneStick?
 
-### Supported Systems
-EmulatorJS supports a wide variety of legacy consoles and arcade machines. For the complete list of supported cores, please visit our [Cores Documentation](https://emulatorjs.org/docs4devs/cores).
+**PhoneStick** es un fork de **EmulatorJS** pensado para jugar en el navegador usando hasta **4 teléfonos móviles simultáneos (P1–P4)** como mandos inalámbricos, sin instalar aplicaciones nativas en el celular.
 
-### Versioning Guide
-We use a specific versioning system to help you choose the right build for your needs:
+Basta con abrir el dashboard en la PC (en red local o desplegado en la nube con Render), escanear el **código QR**, escribir un **Nickname** y pulsar **PLAY**. El celular adapta automáticamente su diseño táctil a la consola seleccionada y envía las pulsaciones directo al núcleo WASM de RetroArch.
 
-1.  **Stable** - The most current release. Both code and cores are tested before release. Updated when new versions are released on GitHub. This is the default version on the Demo.
-2.  **Latest** - Contains the latest code but uses stable cores. Updated whenever the `main` branch is updated. **This version will often be more broken than nightly**
-3.  **Nightly** - Contains the latest code and the latest cores. Cores are updated daily. **This version is not recommended for production use as it is the main development branch.**
+---
 
-### CDN Integration
-EmulatorJS provides a public CDN at `https://cdn.emulatorjs.org/`. You can access any version by setting the data path and loader.js accordingly.
+## Capturas de la Plataforma
 
-```javascript
-// Example Configuration
-const EJS_pathToData = 'https://cdn.emulatorjs.org/<version>/data/';
-// Replace <version> with: stable, latest, nightly, etc.
+### Selector de Consolas (26 sistemas + `ALL`)
+![Selector de Consolas](docs/screenshots/consoles.png)
+
+### Emparejamiento por QR y Ranuras P1–P4
+![Emparejamiento QR](docs/screenshots/qr-pairing.png)
+
+### Conexión y Control Táctil desde el Celular
+<p align="center">
+  <img src="docs/screenshots/mobile-join.png" alt="Pantalla de unión móvil" width="260" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/mobile-pad.png" alt="Mando táctil en celular" width="520" />
+</p>
+
+---
+
+## Arquitectura Técnica y Funcionalidades
+
+### 1. Transporte de Ultra-Baja Latencia (`WebRTC` + `WS-BIN`)
+- **Canal principal P2P:** `RTCDataChannel` configurado en modo no ordenado y sin retransmisiones (`ordered: false, maxRetransmits: 0`) con múltiples servidores STUN y `restartIce()` automático.
+- **Fallback automático:** WebSocket binario (`ws`) con `perMessageDeflate: false` y `socket.setNoDelay(true)` (Nagle desactivado).
+- **Protocolo de Snapshots `0x04` (12 bytes):** En lugar de eventos sueltos que pueden perderse y dejar un botón pegado, cada paquete envía la máscara completa de 32 bits de botones (`0–29`), 4 ejes analógicos (`int8`) y un número de secuencia `uint16`.
+  - Cada cambio se duplica a los `8 ms`, mantiene un *keepalive* de `50 ms` mientras haya botones activos y cuenta con un *watchdog* de `500 ms` en el host para liberar entradas si un dispositivo pierde señal.
+- **Inyección directa en WASM:** El host decodifica el snapshot y llama directamente a `GameManager.simulateInput(player, buttonId, value)` (`Module.cwrap("simulate_input", ...)`), sin polling intermedio.
+
+### 2. Controles Adaptativos y Personalizables
+- **Mapeo por consola:** Layouts dedicados para NES, SNES, N64 (stick analógico + Z + C-Buttons), GBA, GB, NDS, PSX (DualShock), PSP, Mega Drive / Arcade (6 botones), Atari, PC Engine, etc.
+- **Editor en vivo (`⚙ EDITAR`):** Permite intercambiar botones (`A ↔ B`, `X ↔ Y`), activar modo **Zurdo**, alternar D-Pad de **4 u 8 direcciones**, ajustar **tamaño (85–125 %)**, **opacidad**, **deadzone**, activar **Turbo** y guardar la configuración por consola en `localStorage`.
+- **Navegación remota:** El jugador `P1` puede navegar el menú principal (`LB` / `RB`, cruceta, `A`, `B`) directamente desde el celular.
+- **Vibración háptica:** Perfiles diferenciados por tipo de botón y paquetes remotos `0x03` desde el host.
+
+### 3. Interfaz, Calidad de Emulación y Relación de Aspecto
+- **Diseño visual:** Basado en la estética de **iiSU** y **LethalTheme-ES** (`CalSans.ttf`, `dark-bg.png`, iconos por consola y extracción automática del color ambiental dominante de cada tarjeta).
+- **Escenario `4:3` / por consola:** Ajuste automático de proporción (`4:3` en N64/NES/SNES/PSX, `3:2` en GBA, `10:9` en GB, `16:9` en PSP) con fondo suave opaco, recorte limpio del *overscan* en N64 y opción de luz ambiental dinámica.
+- **Calidad y estabilidad:** Presets de Shaders (`crt-easymode`, `crt-aperture`, `2xScaleHQ`, `4xScaleHQ`), VSync, contador de FPS, validación previa de `crossOriginIsolated`/`WebGL2` y *watchdog* de arranque.
+
+---
+
+## Instalación y Uso Local
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/xclipsy/EmulatorJS-PhonesAsJoystickQR.git
+cd EmulatorJS-PhonesAsJoystickQR
+
+# 2. Instalar dependencias (omite la descarga masiva de cores opcionales)
+npm install --omit=optional
+
+# 3. Iniciar servidor HTTP + WebSocket + QR
+npm start
 ```
 
-### Development
-To run the project locally for development:
+Abre `http://localhost:8000` en tu PC. Si colocas ROMs en la carpeta `./roms/`, aparecerán automáticamente en la biblioteca; también puedes arrastrar cualquier ROM directamente al navegador.
 
-1.  Open a terminal in the root directory.
-2.  Install dependencies:
-    ```sh
-    npm i
-    ```
-3.  Start the server/minification:
-    ```sh
-    npm run start
-    ```
-4.  Open `http://localhost:8080/` to view the demo.
+### Pruebas Automatizadas
+```bash
+npm test
+```
+Ejecuta `tests/input-protocol.test.js` validando codificación `0x04`, desbordamiento de secuencia, simulación de 20 % de pérdida de paquetes sin botones pegados, hápticos `0x03` y reconexión por token en `server.js`.
 
-> **Note:** Minify your script files before deploying to a production server to optimize load times and bandwidth. See [Minification Docs](minify/README.md).
+### Despliegue en Render
+El proyecto incluye `render.yaml` listo para desplegar como Web Service en Node.js con `/api/health` y detección automática de HTTPS/WSS para que el QR funcione desde cualquier red.
 
 ---
 
-## Community & Support
+## ¡Haz tu Fork y Contribuye!
 
-### 3rd Party Integrations
-EmulatorJS is built as a library/plugin, not a standalone website (therefore, no Docker container). For projects that utilize EmulatorJS, check out our [3rd Party Integration List](https://emulatorjs.org/docs/3rd-party).
+Este proyecto nació como un experimento abierto sobre **EmulatorJS** y está pensado para seguir creciendo con la comunidad:
+- ¿Quieres añadir soporte para más consolas, mejorar la estética, optimizar la compresión o sumar nuevas funciones al mando táctil?
+- **Haz un Fork**, crea tu rama (`git checkout -b feature/mi-mejora`) y abre un Pull Request.
 
-### Issues & Reporting
-If you encounter an issue, please open an [Issue](https://github.com/EmulatorJS/EmulatorJS/issues) on GitHub. Include as many details as possible, including your browser console logs.
-
-> **When reporting bugs, please specify the version you are using (Stable/Latest/Nightly).**
-
-### Support the Project
-This project is free and ad-free. The demo page may show occasional ads to help with hosting costs, but you can support development directly via [Patreon][Link Patreon].
-
----
-
-## Ai Policy
-
-This project has a policy when it comes to both issues and pull requests. If you are looking to contribute using Ai, please read through [CONTRIBUTING.md](CONTRIBUTING.md) first.
-
-**No AI-written issues.** Do not use AI at ANY point in the issue process - not when writing, drafting, diagnosing, styling, etc. AI-written issues may look detailed, but they tend to overcomplicate the problem and guess at the cause and the fix. That means more work for me, unfortunately.
-
-As an example, "The volume slider doesn't change the volume when I slide it" is more helpful than the same thing in 10x the amount of fancy words with a guessed cause and solution attached. I would rather it be in broken english than an overly-detailed ai generated issue
-
-You *can* use AI to review an issue you wrote yourself before posting it, but the issue must be written and posted by you. It cannot be written or re-written by an Ai.
-
-People wrote issues (and code!!) without Ai 6 years ago. You can do it now.
-
----
-
-## Star History
-
-<a href="https://star-history.dera.page/#EmulatorJS/EmulatorJS&Date">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://star-history.dera.page/svg?repos=EmulatorJS/EmulatorJS&type=Date&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://star-history.dera.page/svg?repos=EmulatorJS/EmulatorJS&type=Date" />
-   <img alt="Star History Chart" src="https://star-history.dera.page/svg?repos=EmulatorJS/EmulatorJS&type=Date" />
- </picture>
-</a>
-
-<!-- Link Definitions -->
-[Badge License]: https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge&logo=opensourceinitiative
-[Badge Website]: https://img.shields.io/badge/Website-736e9b?style=for-the-badge
-[Badge Usage]: https://img.shields.io/badge/Usage-2478b5?style=for-the-badge
-[Badge Configurator]: https://img.shields.io/badge/Config-992cb3?style=for-the-badge
-[Badge Demo]: https://img.shields.io/badge/Demo-528116?style=for-the-badge
-[Badge Contributors]: https://img.shields.io/badge/Contributors-54b7dd?style=for-the-badge
-[Discord Badge]: https://invidget.switchblade.xyz/6akryGkETU
-
-[Link License]: LICENSE
-[Link Website]: https://emulatorjs.org/
-[Link Usage]: https://emulatorjs.org/docs/
-[Link Configurator]: https://emulatorjs.org/editor
-[Link Demo]: https://demo.emulatorjs.org/
-[Link Contributors]: docs/contributors.md
-[Link Issue]: https://github.com/emulatorjs/emulatorjs/issues
-[Link Patreon]: https://patreon.com/EmulatorJS
+> **Nota sobre contribuciones ([AGENTS.md](AGENTS.md)):** Este fork mantiene la licencia **GPL-3.0** de EmulatorJS. Si utilizas asistencia de IA en tus commits o Pull Requests, recuerda incluir `Assisted-by: <modelo>` al final del mensaje.
