@@ -171,7 +171,7 @@ const server = http.createServer(async (req, res) => {
         const contentType = MIME_TYPES[ext] || "application/octet-stream";
         res.writeHead(200, {
             "Content-Type": contentType,
-            "Cache-Control": [".html", ".js", ".css", ".webmanifest"].includes(ext) ? "no-cache" : "max-age=3600"
+            "Cache-Control": [".html", ".js", ".css", ".webmanifest", ".png"].includes(ext) ? "no-cache" : "max-age=3600"
         });
         fs.createReadStream(resolvedPath).pipe(res);
     });

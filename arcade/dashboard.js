@@ -7,18 +7,18 @@ import {
 import { soundEngine } from "./sound.js";
 import { HostJoystickBridge } from "./host-bridge.js";
 import { SpatialNavigator } from "./ui-nav.js";
-import { getConsoleSvg } from "./console-icons.js";
 
 const TAB_ORDER = ["consoles", "qr", "roms", "settings"];
 
 const NEOSTATION_ORDER = [
-    "arcade", "atari2600", "nes", "segaMS", "pce",
-    "segaMD", "gb", "segaGG", "snes", "sega32x", "segaSaturn",
-    "psx", "n64", "gba", "nds", "ngp", "psp",
-    "ws", "vb", "3do", "coleco", "c64", "amiga",
-    "dos", "3ds", "mame", "segaCD", "atari5200", "atari7800",
-    "lynx", "jaguar", "pcfx", "intv", "c128", "vic20", "plus4", "pet"
+    "arcade", "atari2600", "nes", "pce", "segaMD",
+    "gb", "segaGG", "snes", "segaSaturn", "psx",
+    "n64", "gba", "nds", "ngp", "psp",
+    "3ds", "ws", "vb", "segaCD", "mame",
+    "atari7800", "lynx", "jaguar", "c64", "amiga", "dos"
 ];
+
+const VALID_THEMES = new Set(["lethal-purple", "lethal-cyan", "clounet"]);
 
 const savedSettings = (() => {
     try {
@@ -41,10 +41,11 @@ const state = {
     port: location.port || "8000",
     roomId: "----",
     players: [],
+    ambientCache: new Map(),
     bootWatchdog: null,
     ambilightTimer: null,
     settings: {
-        theme: savedSettings.theme || "neostation",
+        theme: VALID_THEMES.has(savedSettings.theme) ? savedSettings.theme : "lethal-purple",
         shader: savedSettings.shader || "disabled",
         aspect: savedSettings.aspect || "auto",
         ambilight: savedSettings.ambilight || "soft",
@@ -58,7 +59,6 @@ const state = {
 const els = {
     playersPill: document.getElementById("players-pill"),
     clockReadout: document.getElementById("clock-readout"),
-    muteBtn: document.getElementById("mute-btn"),
     btnLb: document.getElementById("btn-lb"),
     btnRb: document.getElementById("btn-rb"),
     tabs: Array.from(document.querySelectorAll(".ns-tab")),
@@ -106,13 +106,80 @@ const els = {
     setDebug: document.getElementById("set-debug")
 };
 
+// Shared 16x16 canvas for extracting dominant background/accent color from each PNG icon
+const colorSampleCanvas = document.createElement("canvas");
+colorSampleCanvas.width = 16;
+colorSampleCanvas.height = 16;
+const colorSampleCtx = colorSampleCanvas.getContext("2d", { willReadFrequently: true });
+
+function applyImageAmbientColor(img, tile, cacheKey) {
+    const cached = state.ambientCache.get(cacheKey);
+    if (cached) {
+        tile.style.setProperty("--tile-accent", cached.accent);
+        tile.style.setProperty("--tile-glow", cached.glow);
+        return;
+    }
+    if (!colorSampleCtx) return;
+    try {
+        colorSampleCtx.clearRect(0, 0, 16, 16);
+        colorSampleCtx.drawImage(img, 0, 0, 16, 16);
+        const data = colorSampleCtx.getImageData(0, 0, 16, 16).data;
+        let rSum = 0;
+        let gSum = 0;
+        let bSum = 0;
+        let wSum = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a < 120) continue;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const lum = (r + g + b) / 3;
+            if (lum < 22 || lum > 245) continue;
+            const weight = 0.25 + sat * 2.5 + (lum / 255) * 0.5;
+            rSum += r * weight;
+            gSum += g * weight;
+            bSum += b * weight;
+            wSum += weight;
+        }
+
+        if (wSum > 0) {
+            const boost = 1.18;
+            const r = Math.min(255, Math.round((rSum / wSum) * boost));
+            const g = Math.min(255, Math.round((gSum / wSum) * boost));
+            const b = Math.min(255, Math.round((bSum / wSum) * boost));
+            const result = {
+                accent: `rgb(${r}, ${g}, ${b})`,
+                glow: `rgba(${r}, ${g}, ${b}, 0.48)`
+            };
+            state.ambientCache.set(cacheKey, result);
+            tile.style.setProperty("--tile-accent", result.accent);
+            tile.style.setProperty("--tile-glow", result.glow);
+        }
+    } catch {
+        // Fallback stays on system accent
+    }
+}
+
 let prevPlayerCount = 0;
+
+function pulseBumper(btn) {
+    if (!btn) return;
+    btn.classList.add("bumper-pulse");
+    clearTimeout(btn._pulseTimer);
+    btn._pulseTimer = setTimeout(() => btn.classList.remove("bumper-pulse"), 160);
+}
 
 const nav = new SpatialNavigator({
     onTabStep: (delta) => {
+        pulseBumper(delta < 0 ? els.btnLb : els.btnRb);
         const idx = TAB_ORDER.indexOf(state.activeTab);
         const next = (idx + delta + TAB_ORDER.length) % TAB_ORDER.length;
-        switchTab(TAB_ORDER[next]);
+        switchTab(TAB_ORDER[next], delta);
     },
     onBack: () => {
         if (els.qrModal.classList.contains("open")) {
@@ -120,10 +187,11 @@ const nav = new SpatialNavigator({
             return;
         }
         if (state.activeTab !== "consoles") {
-            switchTab("consoles");
+            switchTab("consoles", -1);
         }
     },
-    onQuickRom: () => switchTab("roms")
+    onQuickRom: () => switchTab("roms", 1),
+    onMove: () => soundEngine.playHover()
 });
 
 const bridge = new HostJoystickBridge({
@@ -158,14 +226,25 @@ function hasWebGL2() {
     }
 }
 
-function switchTab(tabId) {
+function switchTab(tabId, direction = 0) {
     if (!TAB_ORDER.includes(tabId)) return;
+    const prevIdx = TAB_ORDER.indexOf(state.activeTab);
+    const nextIdx = TAB_ORDER.indexOf(tabId);
+    const dir = direction !== 0 ? direction : (nextIdx >= prevIdx ? 1 : -1);
+
     state.activeTab = tabId;
     els.tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabId));
+
     document.querySelectorAll(".ns-tab-panel").forEach((panel) => {
-        panel.classList.toggle("active", panel.id === `panel-${tabId}`);
+        const isActive = panel.id === `panel-${tabId}`;
+        panel.classList.remove("active", "anim-left", "anim-right");
+        if (isActive) {
+            void panel.offsetWidth;
+            panel.classList.add("active", dir >= 0 ? "anim-right" : "anim-left");
+        }
     });
-    soundEngine.playHover();
+
+    soundEngine.playSelect();
     requestAnimationFrame(() => nav.focusItem(0, false));
 }
 
@@ -265,23 +344,38 @@ function countRomsForSystem(systemId) {
     return count;
 }
 
+function bindTileArtwork(tile, imgPath, cacheKey, fallbackHex) {
+    tile.style.setProperty("--tile-accent", fallbackHex);
+    tile.style.setProperty("--tile-glow", `${fallbackHex}75`);
+    const img = tile.querySelector("img");
+    if (!img) return;
+    if (img.complete && img.naturalWidth > 0) {
+        applyImageAmbientColor(img, tile, cacheKey);
+    } else {
+        img.addEventListener("load", () => applyImageAmbientColor(img, tile, cacheKey), { once: true });
+    }
+}
+
 function renderConsoleGrid() {
     els.consoleGrid.innerHTML = "";
 
-    // Tile 0: ALL
+    // Tile 0: ALL using LethalTheme-ES auto-allgames.png
     const allTile = document.createElement("button");
     allTile.type = "button";
-    allTile.className = "ns-tile ns-tile--all";
+    allTile.className = "ns-tile";
     allTile.dataset.navItem = "true";
-    allTile.style.setProperty("--tile-accent", "#38bdf8");
+    const totalLabel = state.localRoms.length ? `ALL (${state.localRoms.length})` : "ALL";
     allTile.innerHTML = `
-        <div class="ns-tile-icon">${getConsoleSvg("all")}</div>
-        <span class="ns-tile-title">ALL (${state.localRoms.length || 39})</span>
+        <div class="ns-tile-icon">
+            <img src="assets/systems/all.png" alt="Todas las consolas" loading="eager">
+        </div>
+        <span class="ns-tile-title">${totalLabel}</span>
     `;
+    bindTileArtwork(allTile, "assets/systems/all.png", "all", "#8762b8");
     allTile.addEventListener("click", () => {
         state.filterByConsole = false;
         renderLocalRoms();
-        switchTab("roms");
+        switchTab("roms", 1);
     });
     els.consoleGrid.appendChild(allTile);
 
@@ -295,30 +389,22 @@ function renderConsoleGrid() {
         tile.type = "button";
         tile.className = `ns-tile ${state.selectedSystem === sys.id ? "selected" : ""}`;
         tile.dataset.navItem = "true";
-        tile.style.setProperty("--tile-accent", sys.accent);
 
         const label = romCount > 0 ? `${sys.name} (${romCount})` : sys.name;
+        const imgSrc = `assets/systems/${sys.id}.png`;
         tile.innerHTML = `
             <div class="ns-tile-icon">
-                <img src="assets/systems/${sys.id}.png" alt="${sys.name}" class="ns-tile-img" loading="lazy">
+                <img src="${imgSrc}" alt="${sys.name}" loading="lazy">
             </div>
             <span class="ns-tile-title">${label}</span>
         `;
-        const img = tile.querySelector("img");
-        img.addEventListener("error", () => {
-            if (!img.dataset.triedSvg) {
-                img.dataset.triedSvg = "1";
-                img.src = `assets/systems/${sys.id}.svg`;
-                return;
-            }
-            tile.querySelector(".ns-tile-icon").innerHTML = getConsoleSvg(sys.id);
-        });
+        bindTileArtwork(tile, imgSrc, sys.id, sys.accent);
 
         tile.addEventListener("click", () => {
             selectSystem(sys.id);
             state.filterByConsole = true;
             renderLocalRoms();
-            switchTab("roms");
+            switchTab("roms", 1);
         });
         els.consoleGrid.appendChild(tile);
     }
@@ -442,9 +528,7 @@ async function waitHealthAndLoadInfo() {
     }
 
     state.serverHealthy = healthy;
-    if (!healthy) {
-        return;
-    }
+    if (!healthy) return;
 
     try {
         const res = await fetch("/api/server-info");
@@ -493,7 +577,8 @@ async function loadLocalRoms() {
 function applyStageAspect(systemId) {
     const meta = getSystemMeta(systemId);
     const sysAspect = getSystemAspect(systemId);
-    els.emulatorStage.style.setProperty("--stage-tint", `${meta.accent}22`);
+    const cached = state.ambientCache.get(systemId);
+    els.emulatorStage.style.setProperty("--stage-tint", cached ? cached.glow : `${meta.accent}28`);
 
     els.viewportBezel.classList.remove("stretch");
     if (state.settings.aspect === "stretch") {
@@ -656,11 +741,6 @@ function init() {
     });
     els.btnLb.addEventListener("click", () => nav.onTabStep(-1));
     els.btnRb.addEventListener("click", () => nav.onTabStep(1));
-
-    els.muteBtn.addEventListener("click", () => {
-        const muted = soundEngine.toggleMute();
-        els.muteBtn.textContent = muted ? "SFX: OFF" : "SFX: ON";
-    });
 
     els.lanSelect.addEventListener("change", () => {
         if (els.lanSelect.value === "__PUBLIC__") {
