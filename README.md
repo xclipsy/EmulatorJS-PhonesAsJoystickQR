@@ -1,92 +1,92 @@
 <div align="center">
   <img src="docs/screenshots/logo.png" alt="PhoneStick Logo" width="88" />
   <h1>PhoneStick — EmulatorJS PhonesAsJoystickQR</h1>
-  <p><strong>Convierte cualquier celular en un mando retro de baja latencia escaneando un código QR.</strong></p>
+  <p><strong>Turn any phone into a low-latency retro controller by scanning a QR code.</strong></p>
   <p>
-    <em>Fork de <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> · Diseño visual inspirado en <a href="https://github.com/iisu-network/iiSU">iiSU</a> y <a href="https://github.com/LucasAlexandrou/LethalTheme-ES">LethalTheme-ES</a></em>
+    <em>Fork of <a href="https://github.com/EmulatorJS/EmulatorJS">EmulatorJS</a> · Visual design inspired by <a href="https://github.com/iisu-network/iiSU">iiSU</a> and <a href="https://github.com/LucasAlexandrou/LethalTheme-ES">LethalTheme-ES</a></em>
   </p>
 </div>
 
 ---
 
-## ¿Qué es PhoneStick?
+## What Is PhoneStick?
 
-**PhoneStick** es un fork de **EmulatorJS** pensado para jugar en el navegador usando hasta **4 teléfonos móviles simultáneos (P1–P4)** como mandos inalámbricos, sin instalar aplicaciones nativas en el celular.
+**PhoneStick** is a fork of **EmulatorJS** designed for browser gaming with up to **4 phones (P1–P4)** used simultaneously as wireless controllers, without installing any native apps on the phones.
 
-Basta con abrir el dashboard en la PC (en red local o desplegado en la nube con Render), escanear el **código QR**, escribir un **Nickname** y pulsar **PLAY**. El celular adapta automáticamente su diseño táctil a la consola seleccionada y envía las pulsaciones directo al núcleo WASM de RetroArch.
+Open the dashboard on your PC (on a local network or deployed to the cloud with Render), scan the **QR code**, enter a **nickname**, and press **PLAY**. The phone automatically adapts its touch layout to the selected console and sends input directly to the RetroArch WASM core.
 
 ---
 
-## Capturas de la Plataforma
+## Platform Screenshots
 
-### Selector de Consolas (26 sistemas + `ALL`)
-![Selector de Consolas](docs/screenshots/consoles.png)
+### Console Selector (26 systems + `ALL`)
+![Console selector](docs/screenshots/consoles.png)
 
-### Emparejamiento por QR y Ranuras P1–P4
-![Emparejamiento QR](docs/screenshots/qr-pairing.png)
+### QR Pairing and P1–P4 Slots
+![QR pairing](docs/screenshots/qr-pairing.png)
 
-### Conexión y Control Táctil desde el Celular
+### Phone Connection and Touch Controls
 <p align="center">
-  <img src="docs/screenshots/mobile-join.png" alt="Pantalla de unión móvil" width="260" />
+  <img src="docs/screenshots/mobile-join.png" alt="Mobile join screen" width="260" />
   &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/mobile-pad.png" alt="Mando táctil en celular" width="520" />
+  <img src="docs/screenshots/mobile-pad.png" alt="Phone touch controller" width="520" />
 </p>
 
 ---
 
-## Arquitectura Técnica y Funcionalidades
+## Technical Architecture and Features
 
-### 1. Transporte de Ultra-Baja Latencia (`WebRTC` + `WS-BIN`)
-- **Canal principal P2P:** `RTCDataChannel` configurado en modo no ordenado y sin retransmisiones (`ordered: false, maxRetransmits: 0`) con múltiples servidores STUN y `restartIce()` automático.
-- **Fallback automático:** WebSocket binario (`ws`) con `perMessageDeflate: false` y `socket.setNoDelay(true)` (Nagle desactivado).
-- **Protocolo de Snapshots `0x04` (12 bytes):** En lugar de eventos sueltos que pueden perderse y dejar un botón pegado, cada paquete envía la máscara completa de 32 bits de botones (`0–29`), 4 ejes analógicos (`int8`) y un número de secuencia `uint16`.
-  - Cada cambio se duplica a los `8 ms`, mantiene un *keepalive* de `50 ms` mientras haya botones activos y cuenta con un *watchdog* de `500 ms` en el host para liberar entradas si un dispositivo pierde señal.
-- **Inyección directa en WASM:** El host decodifica el snapshot y llama directamente a `GameManager.simulateInput(player, buttonId, value)` (`Module.cwrap("simulate_input", ...)`), sin polling intermedio.
+### 1. Ultra-Low-Latency Transport (`WebRTC` + `WS-BIN`)
+- **Primary P2P channel:** `RTCDataChannel` configured for unordered delivery without retransmissions (`ordered: false, maxRetransmits: 0`) using multiple STUN servers and automatic `restartIce()`.
+- **Automatic fallback:** Binary WebSocket (`ws`) with `perMessageDeflate: false` and `socket.setNoDelay(true)` (Nagle disabled).
+- **`0x04` snapshot protocol (12 bytes):** Instead of individual events that can be lost and leave a button stuck, each packet sends the complete 32-bit button mask (`0–29`), 4 analog axes (`int8`), and a `uint16` sequence number.
+  - Each change is sent every `8 ms`, keeps a `50 ms` keepalive while buttons are active, and includes a `500 ms` host watchdog that releases input if a device loses its connection.
+- **Direct WASM injection:** The host decodes the snapshot and calls `GameManager.simulateInput(player, buttonId, value)` directly (`Module.cwrap("simulate_input", ...)`) without intermediate polling.
 
-### 2. Controles Adaptativos y Personalizables
-- **Mapeo por consola:** Layouts dedicados para NES, SNES, N64 (stick analógico + Z + C-Buttons), GBA, GB, NDS, PSX (DualShock), PSP, Mega Drive / Arcade (6 botones), Atari, PC Engine, etc.
-- **Editor en vivo (`⚙ EDITAR`):** Permite intercambiar botones (`A ↔ B`, `X ↔ Y`), activar modo **Zurdo**, alternar D-Pad de **4 u 8 direcciones**, ajustar **tamaño (85–125 %)**, **opacidad**, **deadzone**, activar **Turbo** y guardar la configuración por consola en `localStorage`.
-- **Navegación remota:** El jugador `P1` puede navegar el menú principal (`LB` / `RB`, cruceta, `A`, `B`) directamente desde el celular.
-- **Vibración háptica:** Perfiles diferenciados por tipo de botón y paquetes remotos `0x03` desde el host.
+### 2. Adaptive and Customizable Controls
+- **Console-specific mapping:** Dedicated layouts for NES, SNES, N64 (analog stick + Z + C-buttons), GBA, GB, NDS, PSX (DualShock), PSP, Mega Drive / Arcade (6 buttons), Atari, PC Engine, and more.
+- **Live editor (`⚙ EDIT`):** Swap buttons (`A ↔ B`, `X ↔ Y`), enable **left-handed** mode, switch between **4- and 8-direction** D-pads, adjust **size (85–125%)**, **opacity**, and **dead zone**, enable **Turbo**, and save console-specific settings in `localStorage`.
+- **Remote navigation:** Player `P1` can navigate the main menu (`LB` / `RB`, D-pad, `A`, `B`) directly from the phone.
+- **Haptic vibration:** Different profiles by button type and remote `0x03` packets from the host.
 
-### 3. Interfaz, Calidad de Emulación y Relación de Aspecto
-- **Diseño visual:** Basado en la estética de **iiSU** y **LethalTheme-ES** (`CalSans.ttf`, `dark-bg.png`, iconos por consola y extracción automática del color ambiental dominante de cada tarjeta).
-- **Escenario `4:3` / por consola:** Ajuste automático de proporción (`4:3` en N64/NES/SNES/PSX, `3:2` en GBA, `10:9` en GB, `16:9` en PSP) con fondo suave opaco, recorte limpio del *overscan* en N64 y opción de luz ambiental dinámica.
-- **Calidad y estabilidad:** Presets de Shaders (`crt-easymode`, `crt-aperture`, `2xScaleHQ`, `4xScaleHQ`), VSync, contador de FPS, validación previa de `crossOriginIsolated`/`WebGL2` y *watchdog* de arranque.
+### 3. Interface, Emulation Quality, and Aspect Ratio
+- **Visual design:** Based on the aesthetics of **iiSU** and **LethalTheme-ES** (`CalSans.ttf`, `dark-bg.png`, console icons, and automatic extraction of each card's dominant ambient color).
+- **`4:3` and console-specific aspect ratios:** Automatic ratio adjustment (`4:3` for N64/NES/SNES/PSX, `3:2` for GBA, `10:9` for GB, `16:9` for PSP) with a soft opaque background, clean N64 overscan cropping, and optional dynamic ambient lighting.
+- **Quality and stability:** Shader presets (`crt-easymode`, `crt-aperture`, `2xScaleHQ`, `4xScaleHQ`), VSync, FPS counter, preflight validation of `crossOriginIsolated`/`WebGL2`, and a startup watchdog.
 
 ---
 
-## Instalación y Uso Local
+## Local Installation and Usage
 
 ```bash
-# 1. Clonar el repositorio
+# 1. Clone the repository
 git clone https://github.com/xclipsy/EmulatorJS-PhonesAsJoystickQR.git
 cd EmulatorJS-PhonesAsJoystickQR
 
-# 2. Instalar dependencias (omite la descarga masiva de cores opcionales)
+# 2. Install dependencies (skip the optional bulk core download)
 npm install --omit=optional
 
-# 3. Iniciar servidor HTTP + WebSocket + QR
+# 3. Start the HTTP + WebSocket + QR server
 npm start
 ```
 
-Abre `http://localhost:8000` en tu PC. Si colocas ROMs en la carpeta `./roms/`, aparecerán automáticamente en la biblioteca; también puedes arrastrar cualquier ROM directamente al navegador.
+Open `http://localhost:8000` on your PC. ROMs placed in the `./roms/` folder appear automatically in the library; you can also drag any ROM directly into the browser.
 
-### Pruebas Automatizadas
+### Automated Tests
 ```bash
 npm test
 ```
-Ejecuta `tests/input-protocol.test.js` validando codificación `0x04`, desbordamiento de secuencia, simulación de 20 % de pérdida de paquetes sin botones pegados, hápticos `0x03` y reconexión por token en `server.js`.
+Runs `tests/input-protocol.test.js`, which validates `0x04` encoding, sequence overflow, 20% packet-loss simulation without stuck buttons, `0x03` haptics, and token-based reconnection in `server.js`.
 
-### Despliegue en Render
-El proyecto incluye `render.yaml` listo para desplegar como Web Service en Node.js con `/api/health` y detección automática de HTTPS/WSS para que el QR funcione desde cualquier red.
+### Render Deployment
+The project includes a ready-to-use `render.yaml` for deployment as a Node.js Web Service, with `/api/health` and automatic HTTPS/WSS detection so the QR code works across networks.
 
 ---
 
-## ¡Haz tu Fork y Contribuye!
+## Fork and Contribute!
 
-Este proyecto nació como un experimento abierto sobre **EmulatorJS** y está pensado para seguir creciendo con la comunidad:
-- ¿Quieres añadir soporte para más consolas, mejorar la estética, optimizar la compresión o sumar nuevas funciones al mando táctil?
-- **Haz un Fork**, crea tu rama (`git checkout -b feature/mi-mejora`) y abre un Pull Request.
+This project began as an open experiment around **EmulatorJS** and is designed to keep growing with the community:
+- Want to add support for more consoles, improve the visuals, optimize compression, or add new touch-controller features?
+- **Fork the repository**, create a branch (`git checkout -b feature/my-improvement`), and open a pull request.
 
-> **Nota sobre contribuciones ([AGENTS.md](AGENTS.md)):** Este fork mantiene la licencia **GPL-3.0** de EmulatorJS. Si utilizas asistencia de IA en tus commits o Pull Requests, recuerda incluir `Assisted-by: <modelo>` al final del mensaje.
+> **Contribution note ([AGENTS.md](AGENTS.md)):** This fork maintains EmulatorJS's **GPL-3.0** license. If you use AI assistance in your commits or pull requests, include `Assisted-by: <model-name>` at the end of the message.
